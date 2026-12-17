@@ -43,7 +43,11 @@ create policy "Public can read available products"
 on public.products for select to anon, authenticated
 using (is_available = true);
 
--- Writes are performed only by trusted Edge Functions using the service role key.
--- No public policies are created for orders or admin sessions.
-
 grant select on public.products to anon, authenticated;
+
+-- Product photos are uploaded only by the trusted Telegram Edge Function.
+insert into storage.buckets (id, name, public)
+values ('product-images', 'product-images', true)
+on conflict (id) do update set public = excluded.public;
+
+-- No public write policies are created. Orders and bot sessions remain server-only.
