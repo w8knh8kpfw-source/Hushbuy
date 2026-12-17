@@ -75,6 +75,22 @@ function App(){
         <div className="hero-index">ВЫБРАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</div>
       </section>
 
+      <section className="film-section" aria-label="Видеоколлекция">
+        <div className="film-heading"><div className="eyebrow">ХУШБУЙ · ВИЗУАЛЬНАЯ ИСТОРИЯ</div><h2>Ощути <em>момент.</em></h2><p>Ароматы, текстуры и детали, которые создают настроение.</p></div>
+        <div className="film-gallery">
+          <article className="film-card film-card-main">
+            <video className="film-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1600&q=85"><source src="https://videos.pexels.com/video-files/3141208/3141208-hd_1920_1080_25fps.mp4" type="video/mp4"/></video>
+            <div className="film-shade"/><div className="film-overlay"><span>01 / АТМОСФЕРА</span><strong>Ощути<br/>момент.</strong><a href="#catalog">Открыть коллекцию <ArrowUpRight size={16}/></a></div><span className="film-corner">ХУШБУЙ · КРАСОТА В ДЕТАЛЯХ</span>
+          </article>
+          <div className="film-gallery-side">
+            <article className="film-card film-card-tall"><video className="film-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=85"><source src="https://videos.pexels.com/video-files/4154241/4154241-hd_1920_1080_25fps.mp4" type="video/mp4"/></video><div className="film-shade"/><span className="film-card-caption">02 / ИСКУССТВО АРОМАТА</span></article>
+            <article className="film-card"><video className="film-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85"><source src="https://videos.pexels.com/video-files/8558300/8558300-hd_1080_1920_25fps.mp4" type="video/mp4"/></video><div className="film-shade"/><span className="film-card-caption">03 / УХОД В ДЕТАЛЯХ</span></article>
+            <article className="film-card"><video className="film-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=85"><source src="https://videos.pexels.com/video-files/6693869/6693869-hd_1920_1080_25fps.mp4" type="video/mp4"/></video><div className="film-shade"/><span className="film-card-caption">04 / ЭСТЕТИКА КРАСОТЫ</span></article>
+          </div>
+        </div>
+        <div className="film-footnote"><span>ВИЗУАЛЬНАЯ ИСТОРИЯ ХУШБУЙ</span><span>АРОМАТ · УХОД · КРАСОТА</span></div>
+      </section>
+
       <section className="ticker"><div>SCENT <i><Sparkles size={12} strokeWidth={1.5}/></i> SKINCARE <i><Sparkles size={12} strokeWidth={1.5}/></i> MAKEUP <i><Sparkles size={12} strokeWidth={1.5}/></i> HAIRCARE <i><Sparkles size={12} strokeWidth={1.5}/></i> DETAILS <i><Sparkles size={12} strokeWidth={1.5}/></i> SCENT <i><Sparkles size={12} strokeWidth={1.5}/></i> SKINCARE <i><Sparkles size={12} strokeWidth={1.5}/></i> MAKEUP <i><Sparkles size={12} strokeWidth={1.5}/></i></div></section>
 
       <section className="catalog section" id="catalog">
