@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import "./styles.css";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -59,10 +59,10 @@ function App(){
     finally{setLoading(false);}
   }
   return <div className="app">
-    <div className="announcement">HUSHBUY · BEAUTY, THOUGHTFULLY <span>Худжанд · Доставка по городу</span></div>
+    <div className="announcement">Хушбӯй · BEAUTY, THOUGHTFULLY <span>Худжанд · Доставка по городу</span></div>
     <header className="header">
       <button className="icon-btn mobile-only" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Меню">{mobileMenu?<X/>:<Menu/>}</button>
-      <a className="logo" href="#" aria-label="Hushbuy home">HUSH<span>BUY</span><i>®</i></a>
+      <a className="logo" href="#" aria-label="Hushbuy home">Хушбӯй<i>®</i></a>
       <nav className={mobileMenu?"nav nav-open":"nav"}>{["Каталог","О нас","Доставка","Контакты"].map((x,i)=><a key={x} href={i===0?"#catalog":i===1?"#about":i===2?"#delivery":"#footer"} onClick={()=>setMobileMenu(false)}>{x}</a>)}</nav>
       <div className="header-actions"><button className="search-trigger" onClick={()=>document.getElementById("catalog-search")?.focus()}><Search size={17}/><span>Поиск</span></button><button className="bag-btn" onClick={()=>setCartOpen(true)}><ShoppingBag size={19}/><span>Корзина</span><b>{count}</b></button></div>
     </header>
@@ -74,22 +74,22 @@ function App(){
         <div className="hero-index">EST. FOR YOUR EVERYDAY RITUAL</div>
       </section>
 
-      <section className="ticker"><div>SCENT <i>✳</i> SKINCARE <i>✳</i> MAKEUP <i>✳</i> HAIRCARE <i>✳</i> DETAILS <i>✳</i> SCENT <i>✳</i> SKINCARE <i>✳</i> MAKEUP <i>✳</i></div></section>
+      <section className="ticker"><div>SCENT <i><Sparkles size={12} strokeWidth={1.5}/></i> SKINCARE <i><Sparkles size={12} strokeWidth={1.5}/></i> MAKEUP <i><Sparkles size={12} strokeWidth={1.5}/></i> HAIRCARE <i><Sparkles size={12} strokeWidth={1.5}/></i> DETAILS <i><Sparkles size={12} strokeWidth={1.5}/></i> SCENT <i><Sparkles size={12} strokeWidth={1.5}/></i> SKINCARE <i><Sparkles size={12} strokeWidth={1.5}/></i> MAKEUP <i><Sparkles size={12} strokeWidth={1.5}/></i></div></section>
 
       <section className="catalog section" id="catalog">
         <div className="section-head"><div><div className="eyebrow">THE COLLECTION / 2026</div><h2>Найди своё <em>любимое.</em></h2></div><p>Маленькие детали. Большое настроение.</p></div>
         <div className="catalog-tools"><div className="category-list">{categories.map(c=><button key={c} className={activeCategory===c?"category active":"category"} onClick={()=>setActiveCategory(c)}>{c}</button>)}</div><div className="tool-right"><label className="search-box"><Search size={16}/><input id="catalog-search" placeholder="Найти товар..." value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button onClick={()=>setQuery("")}><X size={14}/></button>}</label><label className="sort-box"><SlidersHorizontal size={15}/><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Сначала избранное</option><option value="price-up">Сначала дешевле</option><option value="price-down">Сначала дороже</option></select></label></div></div>
         <div className="product-meta"><span>{String(visible.length).padStart(2,"0")} ПОЗИЦИЙ</span><span>ЦЕНЫ В TJS</span></div>
-        <div className="product-grid">{visible.map((p,i)=><article className="product-card" key={p.id}><button className="product-image" onClick={()=>add(p)} aria-label={"Добавить "+p.name}><img src={p.image||p.image_url||"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85"} alt={p.name}/><span className="image-index">{String(i+1).padStart(2,"0")}</span><span className="quick-add"><Plus size={18}/></span>{p.is_featured&&<span className="tag">ВЫБОР HUSHBUY</span>}</button><div className="product-info"><div><span className="product-category">{p.category}</span><h3>{p.name}</h3></div><strong>{money(p.price)}</strong></div><p className="product-description">{p.description}</p><button className="add-link" onClick={()=>add(p)}>Добавить в корзину <ArrowUpRight size={15}/></button></article>)}</div>
+        <div className="product-grid">{visible.map((p,i)=><article className="product-card" key={p.id}><button className="product-image" onClick={()=>add(p)} aria-label={"Добавить "+p.name}><img src={p.image||p.image_url||"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85"} alt={p.name}/><span className="image-index">{String(i+1).padStart(2,"0")}</span><span className="quick-add"><Plus size={18}/></span>{p.is_featured&&<span className="tag">ВЫБОР Хушбӯй</span>}</button><div className="product-info"><div><span className="product-category">{p.category}</span><h3>{p.name}</h3></div><strong>{money(p.price)}</strong></div><p className="product-description">{p.description}</p><button className="add-link" onClick={()=>add(p)}><ShoppingBag size={15} strokeWidth={1.7}/> Добавить в корзину</button></article>)}</div>
         {!visible.length&&<div className="empty-state">Ничего не найдено. Попробуйте изменить запрос.</div>}
       </section>
 
-      <section className="manifesto" id="about"><div className="manifesto-number">H / 01</div><div className="manifesto-copy"><div className="eyebrow">A NOTE FROM HUSHBUY</div><h2>Не больше.<br/><em>Только своё.</em></h2><p>Мы верим, что красота — это не список правил. Это настроение, привычка и детали, которые делают день немного лучше.</p><a href="#catalog" className="text-link">Выбрать своё <ArrowRight size={16}/></a></div><div className="manifesto-photo"><img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1000&q=85" alt="Средства ухода на светлом фоне"/></div></section>
+      <section className="manifesto" id="about"><div className="manifesto-number">H / 01</div><div className="manifesto-copy"><div className="eyebrow">A NOTE FROM Хушбӯй</div><h2>Не больше.<br/><em>Только своё.</em></h2><p>Мы верим, что красота — это не список правил. Это настроение, привычка и детали, которые делают день немного лучше.</p><a href="#catalog" className="text-link">Выбрать своё <ArrowRight size={16}/></a></div><div className="manifesto-photo"><img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1000&q=85" alt="Средства ухода на светлом фоне"/></div></section>
 
       <section className="service-strip" id="delivery"><div><span>01 / DELIVERY</span><h3>Доставка по Худжанду</h3><p>Уточним удобное время при подтверждении заказа.</p></div><div><span>02 / PERSONAL</span><h3>Помощь с выбором</h3><p>Подскажем по ассортименту и наличию.</p></div><div><span>03 / SIMPLE</span><h3>Простой заказ</h3><p>Добавьте товары в корзину — остальное мы уточним.</p></div></section>
     </main>
 
-    <footer id="footer"><div className="footer-top"><a className="logo footer-logo" href="#">HUSH<span>BUY</span><i>®</i></a><p>BEAUTY, THOUGHTFULLY.<br/>ХУДЖАНД, ТАДЖИКИСТАН.</p><a href="#catalog" className="footer-up">НАВЕРХ <ArrowUpRight size={16}/></a></div><div className="footer-bottom"><span>© HUSHBUY 2026</span><span>СОЗДАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</span><span>INSTAGRAM · TELEGRAM</span></div></footer>
+    <footer id="footer"><div className="footer-top"><a className="logo footer-logo" href="#">Хушбӯй<i>®</i></a><p>BEAUTY, THOUGHTFULLY.<br/>ХУДЖАНД, ТАДЖИКИСТАН.</p><a href="#catalog" className="footer-up">НАВЕРХ <ArrowUpRight size={16}/></a></div><div className="footer-bottom"><span>© Хушбӯй 2026</span><span>СОЗДАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</span><span>INSTAGRAM · TELEGRAM</span></div></footer>
 
     {notice&&<div className="toast" role="status"><Check size={17}/>{notice}<button onClick={()=>setNotice("")}><X size={15}/></button></div>}
     {cartOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCartOpen(false)}><aside className="drawer"><div className="drawer-head"><div><span className="eyebrow">YOUR SELECTION</span><h2>Корзина <small>({count})</small></h2></div><button className="icon-btn" onClick={()=>setCartOpen(false)}><X/></button></div>{!cart.length?<div className="cart-empty"><ShoppingBag size={30}/><h3>Пока здесь пусто</h3><p>Добавьте товары, которые вам понравились.</p><button className="primary-btn" onClick={()=>setCartOpen(false)}>Вернуться в каталог <ArrowRight size={16}/></button></div>:<><div className="cart-items">{cart.map(item=><div className="cart-item" key={item.id}><img src={item.image||item.image_url} alt=""/><div className="cart-item-main"><span>{item.category}</span><b>{item.name}</b><strong>{money(item.price)}</strong><div className="quantity"><button onClick={()=>change(item.id,-1)}><Minus size={13}/></button><span>{item.quantity}</span><button onClick={()=>change(item.id,1)}><Plus size={13}/></button></div></div><button className="remove-item" onClick={()=>setCart(c=>c.filter(x=>x.id!==item.id))}><X size={15}/></button></div>)}</div><div className="cart-bottom"><div className="total-row"><span>Итого</span><strong>{money(total)}</strong></div><button className="primary-btn full" onClick={()=>{setCartOpen(false);setCheckoutOpen(true)}}>Оформить заказ <ArrowUpRight size={17}/></button><p>Детали доставки подтвердим после получения заказа.</p></div></>}</aside></div>}
