@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import "./styles.css";
+import brandLogo from "../IMG_8157.png";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -62,7 +63,7 @@ function App(){
     <div className="announcement">Хушбӯй · BEAUTY, THOUGHTFULLY <span>Худжанд · Доставка по городу</span></div>
     <header className="header">
       <button className="icon-btn mobile-only" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Меню">{mobileMenu?<X/>:<Menu/>}</button>
-      <a className="logo-placeholder" href="#" aria-label="Логотип Хушбӯй" title="Место для логотипа"></a>
+      <a className="logo-placeholder" href="#" aria-label="Хушбӯй — на главную"><img src={brandLogo} alt="Хушбӯй" /></a>
       <nav className={mobileMenu?"nav nav-open":"nav"}>{["Каталог","О нас","Доставка","Контакты"].map((x,i)=><a key={x} href={i===0?"#catalog":i===1?"#about":i===2?"#delivery":"#footer"} onClick={()=>setMobileMenu(false)}>{x}</a>)}</nav>
       <div className="header-actions"><button className="search-trigger" onClick={()=>document.getElementById("catalog-search")?.focus()}><Search size={17}/><span>Поиск</span></button><button className="bag-btn" onClick={()=>setCartOpen(true)}><ShoppingBag size={19}/><span>Корзина</span><b>{count}</b></button></div>
     </header>
