@@ -131,3 +131,31 @@
   .film-card-main{min-height:440px!important}
   .film-card-tall{min-height:230px!important}
 }
+
+
+/* Product authenticity status */
+.authenticity-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  width:max-content;
+  margin-top:8px;
+  padding:5px 8px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:.1px;
+  line-height:1;
+}
+.authenticity-original{
+  color:#1677e8;
+  background:#eaf3ff;
+}
+.authenticity-original svg{flex:none}
+.authenticity-copy{
+  color:#555;
+  background:#ededeb;
+}
+@media(max-width:760px){
+  .authenticity-badge{font-size:8px;padding:5px 7px;margin-top:6px}
+}
