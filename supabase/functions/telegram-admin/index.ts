@@ -32,11 +32,11 @@ async function photoUrl(fileId: string) {
   return db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
 }
 async function showProducts(chat: number) {
-  const {data,error}=await db.from("products").select("id,name,price,is_available").order("created_at",{ascending:false}).limit(30);
+  const {data,error}=await db.from("products").select("id,name,price,is_available,is_original").order("created_at",{ascending:false}).limit(30);
   if(error) throw error;
   if(!data?.length){await send(chat,"Пока товаров нет.",keyboard);return;}
   for(const p of data){
-    await send(chat,(p.is_available?" В наличии":" Нет в наличии")+"\n"+p.name+"\nЦена: "+p.price+" сомони",{
+    await send(chat,(p.is_available?"В наличии":"Нет в наличии")+"\n"+p.name+"\n"+(p.is_original?"🔵 ОРИГИНАЛ":"КОПИЯ LUX")+"\nЦена: "+p.price+" сомони",{
       inline_keyboard:[[
         {text:"Изменить цену",callback_data:"pprice:"+p.id},
         {text:p.is_available?"Скрыть":"Вернуть в каталог",callback_data:"ptoggle:"+p.id}
@@ -75,11 +75,11 @@ Deno.serve(async(req)=>{
           await saveSession(Number(user),chat,"confirm",d);
           await send(chat,"Проверьте товар:\n\n"+d.name+"\n"+d.description+"\nЦена: "+d.price+" сомони\nКатегория: "+d.category,{inline_keyboard:[[{text:"Опубликовать",callback_data:"publish"},{text:"Отмена",callback_data:"cancel"}]]});
         }
-      } else if(data==="publish"){
+      } else if(data.startsWith("origin:")){\n        const session=await getSession(Number(user));\n        if(session?.step!=="originality") return new Response("ok");\n        const d={...session.draft,is_original:data==="origin:yes"};\n        await saveSession(Number(user),chat,"confirm",d);\n        await send(chat,"Проверьте товар:\\n\\n"+d.name+"\\n"+d.description+"\\nЦена: "+d.price+" сомони\\nКатегория: "+d.category+"\\nСтатус: "+(d.is_original?"✓ Оригинал":"Копия LUX"),{inline_keyboard:[[{text:"Опубликовать",callback_data:"publish"},{text:"Отмена",callback_data:"cancel"}]]});\n      } else if(data==="publish"){
         const session=await getSession(Number(user));
         if(session?.step!=="confirm") return new Response("ok");
         const d=session.draft as any;
-        const {error}=await db.from("products").insert({name:d.name,description:d.description,price:Number(d.price),category:d.category,image:d.image,is_available:true});
+        const {error}=await db.from("products").insert({name:d.name,description:d.description,price:Number(d.price),category:d.category,image:d.image,is_original:Boolean(d.is_original),is_available:true});
         if(error) throw error;
         await saveSession(Number(user),chat,"idle",{});
         await send(chat," Товар опубликован и появился в каталоге сайта.",keyboard);
@@ -144,7 +144,7 @@ Deno.serve(async(req)=>{
       const price=Number(text.replace(",",".")); 
       if(!Number.isFinite(price)||price<0){await send(chat,"Введите корректную цену, например 150.");return new Response("ok");}
       await saveSession(Number(user),chat,"category",{...draft,price});
-      await send(chat,"Шаг 5 из 5. Выберите категорию.",{inline_keyboard:categories.map(c=>[{text:c,callback_data:"cat:"+c}])});return new Response("ok");
+      await send(chat,"Шаг 5 из 6. Выберите категорию.",{inline_keyboard:categories.map(c=>[{text:c,callback_data:"cat:"+c}])});return new Response("ok");
     }
     if(session.step==="edit_price"){
       const price=Number(text.replace(",","."));
