@@ -72,10 +72,16 @@ Deno.serve(async(req)=>{
         const session=await getSession(Number(user));
         if(session?.step==="category"){
           const d={...session.draft,category:data.slice(4)};
-          await saveSession(Number(user),chat,"confirm",d);
-          await send(chat,"Проверьте товар:\n\n"+d.name+"\n"+d.description+"\nЦена: "+d.price+" сомони\nКатегория: "+d.category,{inline_keyboard:[[{text:"Опубликовать",callback_data:"publish"},{text:"Отмена",callback_data:"cancel"}]]});
+          await saveSession(Number(user),chat,"originality",d);
+          await send(chat,"Это оригинальный товар?",{inline_keyboard:[[{text:"Да, оригинал ✓",callback_data:"origin:yes"},{text:"Нет, копия LUX",callback_data:"origin:no"}]]});
         }
-      } else if(data.startsWith("origin:")){\n        const session=await getSession(Number(user));\n        if(session?.step!=="originality") return new Response("ok");\n        const d={...session.draft,is_original:data==="origin:yes"};\n        await saveSession(Number(user),chat,"confirm",d);\n        await send(chat,"Проверьте товар:\\n\\n"+d.name+"\\n"+d.description+"\\nЦена: "+d.price+" сомони\\nКатегория: "+d.category+"\\nСтатус: "+(d.is_original?"✓ Оригинал":"Копия LUX"),{inline_keyboard:[[{text:"Опубликовать",callback_data:"publish"},{text:"Отмена",callback_data:"cancel"}]]});\n      } else if(data==="publish"){
+      } else if(data.startsWith("origin:")){
+        const session=await getSession(Number(user));
+        if(session?.step!=="originality") return new Response("ok");
+        const d={...session.draft,is_original:data==="origin:yes"};
+        await saveSession(Number(user),chat,"confirm",d);
+        await send(chat,"Проверьте товар:\n\n"+d.name+"\n"+d.description+"\nЦена: "+d.price+" сомони\nКатегория: "+d.category+"\nСтатус: "+(d.is_original?"✓ Оригинал":"Копия LUX"),{inline_keyboard:[[{text:"Опубликовать",callback_data:"publish"},{text:"Отмена",callback_data:"cancel"}]]});
+      } else if(data==="publish"){
         const session=await getSession(Number(user));
         if(session?.step!=="confirm") return new Response("ok");
         const d=session.draft as any;
