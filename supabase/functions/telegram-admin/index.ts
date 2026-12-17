@@ -36,7 +36,7 @@ async function showProducts(chat: number) {
   if(error) throw error;
   if(!data?.length){await send(chat,"Пока товаров нет.",keyboard);return;}
   for(const p of data){
-    await send(chat,(p.is_available?"🟢 В наличии":"⚪ Нет в наличии")+"\n"+p.name+"\nЦена: "+p.price+" сомони",{
+    await send(chat,(p.is_available?" В наличии":" Нет в наличии")+"\n"+p.name+"\nЦена: "+p.price+" сомони",{
       inline_keyboard:[[
         {text:"Изменить цену",callback_data:"pprice:"+p.id},
         {text:p.is_available?"Скрыть":"Вернуть в каталог",callback_data:"ptoggle:"+p.id}
@@ -51,7 +51,7 @@ async function showOrders(chat: number) {
   if(!data?.length){await send(chat,"Новых заказов нет.",keyboard);return;}
   for(const o of data){
     const lines=(Array.isArray(o.items)?o.items:[]).map((i:any)=>"• "+i.name+" × "+i.quantity).join("\n");
-    await send(chat,"🧾 НОВЫЙ ЗАКАЗ\n"+o.customer_name+" · "+o.phone+"\n"+(o.address||"Адрес не указан")+"\n\n"+lines+"\n\nИтого: "+o.total+" сомони\nID: "+o.id,{
+    await send(chat," НОВЫЙ ЗАКАЗ\n"+o.customer_name+" · "+o.phone+"\n"+(o.address||"Адрес не указан")+"\n\n"+lines+"\n\nИтого: "+o.total+" сомони\nID: "+o.id,{
       inline_keyboard:[[{text:"Подтвердить",callback_data:"ostat:confirmed:"+o.id},{text:"Завершить",callback_data:"ostat:completed:"+o.id}],[{text:"Отменить",callback_data:"ostat:cancelled:"+o.id}]]
     });
   }
@@ -82,7 +82,7 @@ Deno.serve(async(req)=>{
         const {error}=await db.from("products").insert({name:d.name,description:d.description,price:Number(d.price),category:d.category,image:d.image,is_available:true});
         if(error) throw error;
         await saveSession(Number(user),chat,"idle",{});
-        await send(chat,"✅ Товар опубликован и появился в каталоге сайта.",keyboard);
+        await send(chat," Товар опубликован и появился в каталоге сайта.",keyboard);
       } else if(data==="cancel"){
         await saveSession(Number(user),chat,"idle",{});
         await send(chat,"Действие отменено.",keyboard);
