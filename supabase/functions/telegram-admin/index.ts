@@ -68,7 +68,14 @@ Deno.serve(async(req)=>{
       await fetch(api("answerCallbackQuery"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({callback_query_id:cb.id})});
       if(!admins.includes(user)) return new Response("ok");
       const data=String(cb.data||"");
-      if(data.startsWith("cat:")){
+      if(data==="photos_done"){
+        const session=await getSession(Number(user));
+        if(session?.step!=="photo_collect") return new Response("ok");
+        const images=Array.isArray((session.draft as any)?.images)?(session.draft as any).images:[];
+        if(!images.length){await send(chat,"Сначала отправьте хотя бы одну фотографию.");return new Response("ok");}
+        await saveSession(Number(user),chat,"name",session.draft);
+        await send(chat,"Фото сохранены ("+images.length+"). Шаг 2. Напишите название товара.");
+      } else if(data.startsWith("cat:")){
         const session=await getSession(Number(user));
         if(session?.step==="category"){
           const d={...session.draft,category:data.slice(4)};
@@ -85,7 +92,7 @@ Deno.serve(async(req)=>{
         const session=await getSession(Number(user));
         if(session?.step!=="confirm") return new Response("ok");
         const d=session.draft as any;
-        const {error}=await db.from("products").insert({name:d.name,description:d.description,price:Number(d.price),category:d.category,image:d.image,is_original:Boolean(d.is_original),is_available:true});
+        const {error}=await db.from("products").insert({name:d.name,description:d.description,price:Number(d.price),category:d.category,image:d.image,images:Array.isArray(d.images)?d.images:[d.image].filter(Boolean),is_original:Boolean(d.is_original),is_available:true});
         if(error) throw error;
         await saveSession(Number(user),chat,"idle",{});
         await send(chat," Товар опубликован и появился в каталоге сайта.",keyboard);
@@ -131,11 +138,15 @@ Deno.serve(async(req)=>{
     const session=await getSession(Number(user));
     if(!session) {await send(chat,"Нажмите /start, чтобы открыть меню.",keyboard);return new Response("ok");}
     const draft=session.draft||{};
-    if(session.step==="photo"){
-      if(!msg.photo?.length){await send(chat,"Пожалуйста, отправьте фото товара.");return new Response("ok");}
+    if(session.step==="photo" || session.step==="photo_collect"){
+      if(!msg.photo?.length){await send(chat,"Отправьте фотографию товара. Можно прислать несколько фото по одному или альбомом.");return new Response("ok");}
       const image=await photoUrl(msg.photo[msg.photo.length-1].file_id);
-      await saveSession(Number(user),chat,"name",{image});
-      await send(chat,"Фото принято. Шаг 2 из 5. Напишите название товара.");return new Response("ok");
+      const images=Array.isArray((draft as any).images)?(draft as any).images:[];
+      const nextImages=[...images,image];
+      await saveSession(Number(user),chat,"photo_collect",{...draft,image:draft.image||image,images:nextImages});
+      await send(chat,"Фото добавлено. Всего фотографий: "+nextImages.length+". Отправьте ещё или нажмите «Готово, дальше».",{
+        inline_keyboard:[[{text:"Готово, дальше",callback_data:"photos_done"}]]
+      });return new Response("ok");
     }
     if(session.step==="name"){
       if(!text){await send(chat,"Напишите название текстом.");return new Response("ok");}
