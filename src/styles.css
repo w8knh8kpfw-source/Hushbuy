@@ -95,3 +95,39 @@
  .film-card{border-radius:16px}
  .film-card-main{min-height:420px}
 }
+
+
+/* HUSHBUY — unmistakable spacing between editorial video cards */
+.film-gallery{
+  gap:32px!important;
+  padding:0 8px!important;
+  align-items:stretch!important;
+}
+.film-gallery-side{
+  gap:28px!important;
+  padding:0!important;
+}
+.film-card{
+  border:3px solid #ecece8!important;
+  outline:0!important;
+  border-radius:22px!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.10)!important;
+  background:#d8d8d3!important;
+}
+.film-gallery-side .film-card{min-height:240px!important}
+.film-card-tall{min-height:270px!important}
+.film-video{border-radius:18px!important}
+@media(max-width:760px){
+  .film-section{padding-left:20px!important;padding-right:20px!important}
+  .film-gallery{gap:26px!important;padding:0 5px!important}
+  .film-gallery-side{
+    gap:22px!important;
+    grid-template-rows:230px 205px!important;
+  }
+  .film-card{
+    border-width:3px!important;
+    border-radius:19px!important;
+  }
+  .film-card-main{min-height:440px!important}
+  .film-card-tall{min-height:230px!important}
+}
