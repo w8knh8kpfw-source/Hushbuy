@@ -85,7 +85,7 @@ function App(){
         {!visible.length&&<div className="empty-state">Ничего не найдено. Попробуйте изменить запрос.</div>}
       </section>
 
-      <section className="film-section" aria-label="Аромат и настроение"><div className="film-heading"><span className="eyebrow">АТМОСФЕРА АРОМАТА</span><h2>Искусство <em>быть собой.</em></h2><p>Ароматы, которые остаются в памяти.</p></div><div className="film-frame"><video className="film-video" autoPlay muted loop playsInline poster="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1800&q=90"><source src="https://videos.pexels.com/video-files/3141208/3141208-hd_1920_1080_25fps.mp4" type="video/mp4"/></video><div className="film-shade"></div><div className="film-overlay"><span>ХУШБУЙ · ПАРФЮМЕРИЯ</span><strong>Ощути момент.</strong><a href="#catalog">Открыть коллекцию <ArrowUpRight size={16}/></a></div><span className="film-corner">КАДР 01 / АРОМАТ</span></div></section>
+      
 
       <section className="manifesto" id="about"><div className="manifesto-number">H / 01</div><div className="manifesto-copy"><div className="eyebrow">О НАС</div><h2>Не больше.<br/><em>Только своё.</em></h2><p>Мы верим, что красота — это не список правил. Это настроение, привычка и детали, которые делают день немного лучше.</p><a href="#catalog" className="text-link">Выбрать своё <ArrowRight size={16}/></a></div><div className="manifesto-photo"><img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1000&q=85" alt="Средства ухода на светлом фоне"/></div></section>
 
