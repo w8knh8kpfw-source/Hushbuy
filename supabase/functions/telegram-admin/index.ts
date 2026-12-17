@@ -1,13 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 
-const token = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
+const token = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";\nconst webhookSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") || "";
 const admins = (Deno.env.get("TELEGRAM_ADMIN_IDS") || "").split(",").map(x => x.trim()).filter(Boolean);
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const api = (method: string) => "https://api.telegram.org/bot" + token + "/" + method;
 async function send(chat_id: number, text: string, reply_markup?: unknown) {
   return fetch(api("sendMessage"), { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id,text,reply_markup}) });
 }
-const keyboard = { keyboard: [[{text:"➕ Добавить товар"},{text:"📦 Товары"}],[{text:"🧾 Новые заказы"}]], resize_keyboard:true };
+const keyboard = { keyboard: [[{text:"Добавить товар"},{text:"Товары"}],[{text:"Новые заказы"}]], resize_keyboard:true };
 const categories = ["Парфюмерия","Макияж","Уход за лицом","Уход за волосами","Ногти","Аксессуары","Другое"];
 async function saveSession(user: number, chat: number, step: string, draft: Record<string,unknown> = {}) {
   await db.from("telegram_admin_sessions").upsert({telegram_user_id:user,chat_id:chat,step,draft,updated_at:new Date().toISOString()});
@@ -115,9 +115,9 @@ Deno.serve(async(req)=>{
     if(!admins.includes(user)){await send(chat,"Доступ закрыт.");return new Response("ok");}
     const text=String(msg.text||"").trim();
     if(text==="/start"){await saveSession(Number(user),chat,"idle",{});await send(chat,"HUSHBUY · Панель управления\n\nДобавляйте товары, меняйте цены и наличие, просматривайте заказы.",keyboard);return new Response("ok");}
-    if(text==="➕ Добавить товар"){await saveSession(Number(user),chat,"photo",{});await send(chat,"Шаг 1 из 5. Отправьте фотографию товара.");return new Response("ok");}
-    if(text==="📦 Товары"){await showProducts(chat);return new Response("ok");}
-    if(text==="🧾 Новые заказы"){await showOrders(chat);return new Response("ok");}
+    if(text==="Добавить товар"){await saveSession(Number(user),chat,"photo",{});await send(chat,"Шаг 1 из 5. Отправьте фотографию товара.");return new Response("ok");}
+    if(text==="Товары"){await showProducts(chat);return new Response("ok");}
+    if(text==="Новые заказы"){await showOrders(chat);return new Response("ok");}
     const session=await getSession(Number(user));
     if(!session) {await send(chat,"Нажмите /start, чтобы открыть меню.",keyboard);return new Response("ok");}
     const draft=session.draft||{};
