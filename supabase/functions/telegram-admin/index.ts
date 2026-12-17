@@ -28,6 +28,31 @@ async function photoUrl(fileId: string) {
   if(error) throw error;
   return db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
 }
+async function showProducts(chat: number) {
+  const {data,error}=await db.from("products").select("id,name,price,is_available").order("created_at",{ascending:false}).limit(30);
+  if(error) throw error;
+  if(!data?.length){await send(chat,"Пока товаров нет.",keyboard);return;}
+  for(const p of data){
+    await send(chat,(p.is_available?"🟢 В наличии":"⚪ Нет в наличии")+"\n"+p.name+"\nЦена: "+p.price+" сомони",{
+      inline_keyboard:[[
+        {text:"Изменить цену",callback_data:"pprice:"+p.id},
+        {text:p.is_available?"Скрыть":"Вернуть в каталог",callback_data:"ptoggle:"+p.id}
+      ],[{text:"Удалить товар",callback_data:"pdel:"+p.id}]]
+    });
+  }
+  await send(chat,"Показаны последние "+data.length+" товаров.",keyboard);
+}
+async function showOrders(chat: number) {
+  const {data,error}=await db.from("orders").select("id,customer_name,phone,address,items,total,created_at,status").eq("status","new").order("created_at",{ascending:false}).limit(10);
+  if(error) throw error;
+  if(!data?.length){await send(chat,"Новых заказов нет.",keyboard);return;}
+  for(const o of data){
+    const lines=(Array.isArray(o.items)?o.items:[]).map((i:any)=>"• "+i.name+" × "+i.quantity).join("\n");
+    await send(chat,"🧾 НОВЫЙ ЗАКАЗ\n"+o.customer_name+" · "+o.phone+"\n"+(o.address||"Адрес не указан")+"\n\n"+lines+"\n\nИтого: "+o.total+" сомони\nID: "+o.id,{
+      inline_keyboard:[[{text:"Подтвердить",callback_data:"ostat:confirmed:"+o.id},{text:"Завершить",callback_data:"ostat:completed:"+o.id}],[{text:"Отменить",callback_data:"ostat:cancelled:"+o.id}]]
+    });
+  }
+}
 Deno.serve(async(req)=>{
   if(req.method!=="POST") return new Response("ok");
   try {
@@ -38,14 +63,15 @@ Deno.serve(async(req)=>{
       const user=String(cb.from.id),chat=cb.message.chat.id;
       await fetch(api("answerCallbackQuery"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({callback_query_id:cb.id})});
       if(!admins.includes(user)) return new Response("ok");
-      if(cb.data.startsWith("cat:")){
+      const data=String(cb.data||"");
+      if(data.startsWith("cat:")){
         const session=await getSession(Number(user));
         if(session?.step==="category"){
-          await saveSession(Number(user),chat,"confirm",{...session.draft,category:cb.data.slice(4)});
-          const d={...session.draft,category:cb.data.slice(4)};
+          const d={...session.draft,category:data.slice(4)};
+          await saveSession(Number(user),chat,"confirm",d);
           await send(chat,"Проверьте товар:\n\n"+d.name+"\n"+d.description+"\nЦена: "+d.price+" сомони\nКатегория: "+d.category,{inline_keyboard:[[{text:"Опубликовать",callback_data:"publish"},{text:"Отмена",callback_data:"cancel"}]]});
         }
-      } else if(cb.data==="publish"){
+      } else if(data==="publish"){
         const session=await getSession(Number(user));
         if(session?.step!=="confirm") return new Response("ok");
         const d=session.draft as any;
@@ -53,9 +79,34 @@ Deno.serve(async(req)=>{
         if(error) throw error;
         await saveSession(Number(user),chat,"idle",{});
         await send(chat,"✅ Товар опубликован и появился в каталоге сайта.",keyboard);
-      } else if(cb.data==="cancel"){
+      } else if(data==="cancel"){
         await saveSession(Number(user),chat,"idle",{});
-        await send(chat,"Добавление товара отменено.",keyboard);
+        await send(chat,"Действие отменено.",keyboard);
+      } else if(data.startsWith("pprice:")){
+        const id=data.slice(7);
+        await saveSession(Number(user),chat,"edit_price",{product_id:id});
+        await send(chat,"Отправьте новую цену в сомони (только число).");
+      } else if(data.startsWith("ptoggle:")){
+        const id=data.slice(8);
+        const {data:p,error}=await db.from("products").select("is_available,name").eq("id",id).single();
+        if(error) throw error;
+        const {error:updateError}=await db.from("products").update({is_available:!p.is_available}).eq("id",id);
+        if(updateError) throw updateError;
+        await send(chat,(p.is_available?"Товар скрыт из каталога: ":"Товар снова доступен: ")+p.name,keyboard);
+      } else if(data.startsWith("pdel:")){
+        const id=data.slice(5);
+        await send(chat,"Удалить этот товар без возможности восстановления?",{inline_keyboard:[[{text:"Да, удалить",callback_data:"pdelete:"+id},{text:"Отмена",callback_data:"cancel"}]]});
+      } else if(data.startsWith("pdelete:")){
+        const id=data.slice(8);
+        const {error}=await db.from("products").delete().eq("id",id);
+        if(error) throw error;
+        await send(chat,"Товар удалён.",keyboard);
+      } else if(data.startsWith("ostat:")){
+        const [,status,id]=data.split(":");
+        if(!["confirmed","completed","cancelled"].includes(status)) return new Response("ok");
+        const {error}=await db.from("orders").update({status}).eq("id",id);
+        if(error) throw error;
+        await send(chat,"Статус заказа обновлён: "+({confirmed:"подтверждён",completed:"завершён",cancelled:"отменён"} as Record<string,string>)[status],keyboard);
       }
       return new Response("ok");
     }
@@ -63,16 +114,10 @@ Deno.serve(async(req)=>{
     const user=String(msg.from.id),chat=msg.chat.id;
     if(!admins.includes(user)){await send(chat,"Доступ закрыт.");return new Response("ok");}
     const text=String(msg.text||"").trim();
-    if(text==="/start"){await saveSession(Number(user),chat,"idle",{});await send(chat,"HUSHBUY · Панель управления\n\nДобавляйте товары в каталог и просматривайте заказы.",keyboard);return new Response("ok");}
+    if(text==="/start"){await saveSession(Number(user),chat,"idle",{});await send(chat,"HUSHBUY · Панель управления\n\nДобавляйте товары, меняйте цены и наличие, просматривайте заказы.",keyboard);return new Response("ok");}
     if(text==="➕ Добавить товар"){await saveSession(Number(user),chat,"photo",{});await send(chat,"Шаг 1 из 5. Отправьте фотографию товара.");return new Response("ok");}
-    if(text==="📦 Товары"){
-      const {data}=await db.from("products").select("id,name,price,is_available").order("created_at",{ascending:false}).limit(30);
-      await send(chat,(data||[]).map((p:any)=> (p.is_available?"🟢":"⚪")+" "+p.name+" — "+p.price+" сомони").join("\n")||"Пока товаров нет.",keyboard);return new Response("ok");
-    }
-    if(text==="🧾 Новые заказы"){
-      const {data}=await db.from("orders").select("id,customer_name,phone,total,created_at").eq("status","new").order("created_at",{ascending:false}).limit(10);
-      await send(chat,(data||[]).map((o:any)=>"Заказ "+o.id+"\n"+o.customer_name+" · "+o.phone+"\n"+o.total+" сомони").join("\n\n")||"Новых заказов нет.",keyboard);return new Response("ok");
-    }
+    if(text==="📦 Товары"){await showProducts(chat);return new Response("ok");}
+    if(text==="🧾 Новые заказы"){await showOrders(chat);return new Response("ok");}
     const session=await getSession(Number(user));
     if(!session) {await send(chat,"Нажмите /start, чтобы открыть меню.",keyboard);return new Response("ok");}
     const draft=session.draft||{};
@@ -92,10 +137,18 @@ Deno.serve(async(req)=>{
       await send(chat,"Шаг 4 из 5. Укажите цену в сомони (только число).");return new Response("ok");
     }
     if(session.step==="price"){
-      const price=Number(text.replace(",","."));
+      const price=Number(text.replace(",",".")); 
       if(!Number.isFinite(price)||price<0){await send(chat,"Введите корректную цену, например 150.");return new Response("ok");}
       await saveSession(Number(user),chat,"category",{...draft,price});
       await send(chat,"Шаг 5 из 5. Выберите категорию.",{inline_keyboard:categories.map(c=>[{text:c,callback_data:"cat:"+c}])});return new Response("ok");
+    }
+    if(session.step==="edit_price"){
+      const price=Number(text.replace(",","."));
+      if(!Number.isFinite(price)||price<0){await send(chat,"Введите корректную цену, например 150.");return new Response("ok");}
+      const {error}=await db.from("products").update({price}).eq("id",draft.product_id);
+      if(error) throw error;
+      await saveSession(Number(user),chat,"idle",{});
+      await send(chat,"Цена обновлена.",keyboard);return new Response("ok");
     }
     await send(chat,"Используйте кнопки меню.",keyboard);
     return new Response("ok");
