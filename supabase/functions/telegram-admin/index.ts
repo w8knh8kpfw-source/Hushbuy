@@ -36,7 +36,7 @@ async function showProducts(chat: number) {
   if(error) throw error;
   if(!data?.length){await send(chat,"Пока товаров нет.",keyboard);return;}
   for(const p of data){
-    await send(chat,(p.is_available?"В наличии":"Нет в наличии")+"\n"+p.name+"\n"+(p.is_original?"🔵 ОРИГИНАЛ":"КОПИЯ LUX")+"\nЦена: "+p.price+" сомони",{
+    await send(chat,(p.is_available?"В наличии":"Нет в наличии")+"\n"+p.name+"\n"+(p.is_original===true?"ОРИГИНАЛ":p.is_original===false?"КОПИЯ LUX":"Статус не указан")+"\nЦена: "+p.price+" сомони",{
       inline_keyboard:[[
         {text:"Изменить цену",callback_data:"pprice:"+p.id},
         {text:p.is_available?"Скрыть":"Вернуть в каталог",callback_data:"ptoggle:"+p.id}
