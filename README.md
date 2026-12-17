@@ -9,7 +9,7 @@
 - Корзина и форма оформления заказа.
 - Схема Supabase для каталога, заказов и состояний Telegram-бота.
 - Edge Function `create-order`: проверка позиций, запись заказа и уведомление администраторов в Telegram.
-- Edge Function `telegram-admin`: добавление товара пошагово через Telegram, список товаров и новые заказы.
+- Edge Function `telegram-admin`: добавление товара пошагово, изменение цены, скрытие/возврат товара, удаление, просмотр новых заказов и смена их статуса.
 - Демо-каталог для просмотра интерфейса до подключения базы.
 
 ## Стек
@@ -30,7 +30,7 @@ npm run dev
 
 1. Создайте проект Supabase.
 2. Откройте SQL Editor и выполните весь файл `supabase/schema.sql`.
-3. В Storage создайте bucket с именем `product-images` и включите Public bucket, чтобы фото товаров отображались на сайте.
+3. Выполнение `supabase/schema.sql` автоматически создаёт публичный bucket `product-images` для отображения фото товаров.
 4. Скопируйте Project URL и Publishable key в `.env`:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
@@ -53,4 +53,4 @@ npm run dev
 - Telegram ID администраторов ограничивает доступ к панели.
 - Демо-товары нужны только для предпросмотра. Реальные товары добавляются ботом и хранятся в Supabase.
 - В этой версии каталог сайта публично читает только товары с `is_available = true`; записи заказов и сессии бота доступны только серверным функциям.
-- Перед запуском проверьте настройки Supabase Storage и Edge Functions secrets.
+- Перед запуском проверьте настройки Supabase Storage и Edge Functions secrets. Edge Functions должны быть развёрнуты в отдельном проекте HUSHBUY.
