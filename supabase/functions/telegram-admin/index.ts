@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 
-const token = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";\nconst webhookSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") || "";
+const token = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+const webhookSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") || "";
 const admins = (Deno.env.get("TELEGRAM_ADMIN_IDS") || "").split(",").map(x => x.trim()).filter(Boolean);
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const api = (method: string) => "https://api.telegram.org/bot" + token + "/" + method;
