@@ -10,19 +10,8 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 const categories = ["Все товары", "Парфюмерия", "Макияж", "Уход за лицом", "Уход за волосами", "Ногти", "Аксессуары"];
-const demoProducts = [
-  {id:"demo-1",name:"Парфюмированный мист",category:"Парфюмерия",price:185,description:"Лёгкий аромат на каждый день.",image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:true},
-  {id:"demo-2",name:"Увлажняющий крем",category:"Уход за лицом",price:145,description:"Комфортное увлажнение и мягкая текстура.",image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:true},
-  {id:"demo-3",name:"Палетка оттенков",category:"Макияж",price:220,description:"Универсальная палетка для выразительного образа.",image:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false},
-  {id:"demo-4",name:"Масло для волос",category:"Уход за волосами",price:110,description:"Финишный уход и гладкость волос.",image:"https://images.unsplash.com/photo-1600612253971-422e7f7faeb6?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false},
-  {id:"demo-5",name:"Лак для ногтей",category:"Ногти",price:55,description:"Глянцевое покрытие и аккуратный цвет.",image:"https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false},
-  {id:"demo-6",name:"Парфюм",category:"Парфюмерия",price:390,description:"Элегантная композиция для особых моментов.",image:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:true},
-  {id:"demo-7",name:"Набор кистей",category:"Макияж",price:160,description:"Базовый набор для повседневного макияжа.",image:"https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false},
-  {id:"demo-8",name:"Шампунь для ухода",category:"Уход за волосами",price:125,description:"Мягкое очищение для ежедневного ритуала.",image:"https://images.unsplash.com/photo-1535585209827-a15fchet4?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false}
-];
-
 function App(){
-  const [products,setProducts]=useState(demoProducts);
+  const [products,setProducts]=useState([]);
   const [activeCategory,setActiveCategory]=useState("Все товары");
   const [query,setQuery]=useState("");
   const [cart,setCart]=useState([]);
@@ -34,7 +23,7 @@ function App(){
   const [form,setForm]=useState({name:"",phone:"",address:"",comment:""});
   const [sort,setSort]=useState("featured");
 
-  useEffect(()=>{ if(!supabase)return; supabase.from("products").select("*").eq("is_available",true).order("created_at",{ascending:false}).then(({data,error})=>{if(!error&&data?.length)setProducts(data);}); },[]);
+  useEffect(()=>{ if(!supabase)return; supabase.from("products").select("*").eq("is_available",true).order("created_at",{ascending:false}).then(({data,error})=>{if(!error)setProducts(data||[]);}); },[]);
   const visible=useMemo(()=>{
     let list=products.filter(p=>(activeCategory==="Все товары"||p.category===activeCategory)&&((p.name+" "+p.description+" "+p.category).toLowerCase().includes(query.toLowerCase())));
     if(sort==="price-up")list=[...list].sort((a,b)=>a.price-b.price);
