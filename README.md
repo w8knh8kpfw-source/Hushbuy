@@ -47,7 +47,7 @@ npm run dev
    `https://api.telegram.org/bot<ТОКЕН>/setWebhook?url=<SUPABASE_FUNCTION_URL>`
 9. Запустите сайт с заполненным `.env`.
 
-## Важно
+## Логотип\n\nВ шапке сайта предусмотрена пустая область под фирменный логотип. Когда файл будет готов, поместите изображение в `public/logo.png` и замените `logo-placeholder` в `src/main.jsx` на изображение с этим путём. Рекомендуемый формат — SVG или PNG с прозрачным фоном.\n\n## Важно
 
 - Никогда не помещайте Telegram bot token или Supabase service-role key во frontend, GitHub или `.env` с VITE-переменными.
 - Telegram ID администраторов ограничивает доступ к панели.
