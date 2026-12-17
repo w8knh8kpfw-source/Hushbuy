@@ -9,7 +9,7 @@ create table if not exists public.products (
   price numeric(12,2) not null check (price >= 0),
   image text not null,
   is_available boolean not null default true,
-  is_featured boolean not null default false,
+  is_featured boolean not null default false,\n  is_original boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
