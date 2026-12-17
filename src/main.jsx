@@ -63,7 +63,7 @@ function App(){
     <main>
       <section className="hero">
         <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> КОЛЛЕКЦИЯ · № 01</div><h1>Красота<br/><em>в деталях.</em></h1><p>Ароматы, уход и косметика, которые хочется выбирать. Эстетика повседневности — в каждой детали.</p><a className="primary-btn" href="#catalog">Смотреть каталог <ArrowUpRight size={17}/></a><div className="hero-note"><span>01 / 03</span><span className="hero-rule"/><span>КРАСОТА КАЖДЫЙ ДЕНЬ</span></div></div>
-        <div className="hero-visual"><div className="hero-image-label">ЭСТЕТИКА КРАСОТЫ</div><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1500&q=90" alt="Эстетичная композиция косметики"/><div className="hero-stamp">H<br/>B</div><div className="hero-caption">ТВОЙ СТИЛЬ.<br/>ТВОЙ АРОМАТ.</div></div>
+        <div className="hero-visual"><div className="hero-image-label">ЭСТЕТИКА КРАСОТЫ</div><video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1500&q=85"><source src="https://videos.pexels.com/video-files/4154241/4154241-hd_1920_1080_25fps.mp4" type="video/mp4"/></video><div className="hero-stamp">H<br/>B</div><div className="hero-caption">ТВОЙ СТИЛЬ.<br/>ТВОЙ АРОМАТ.</div></div>
         <div className="hero-index">ВЫБРАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</div>
       </section>
 
