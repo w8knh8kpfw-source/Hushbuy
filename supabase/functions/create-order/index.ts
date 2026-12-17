@@ -1,0 +1,62 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  try {
+    const body = await req.json();
+    const name = String(body.customer_name || "").trim().slice(0, 100);
+    const phone = String(body.phone || "").trim().slice(0, 40);
+    const address = String(body.address || "").trim().slice(0, 300);
+    const comment = String(body.comment || "").trim().slice(0, 1000);
+    const items = Array.isArray(body.items) ? body.items.slice(0, 40) : [];
+    if (!name || !phone || !items.length) return json({ error: "Заполните имя, телефон и добавьте товары." }, 400);
+
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const ids = items.map((item: any) => item.product_id).filter((id: string) => /^[0-9a-f-]{36}$/i.test(id));
+    const { data: products } = ids.length
+      ? await supabase.from("products").select("id,name,price,is_available").in("id", ids)
+      : { data: [] as any[] };
+    const byId = new Map((products || []).map((p: any) => [p.id, p]));
+    const normalized = items.map((item: any) => {
+      const qty = Math.max(1, Math.min(50, Number(item.quantity) || 1));
+      const product = byId.get(item.product_id);
+      if (product) {
+        if (!product.is_available) throw new Error("Один из товаров закончился. Обновите корзину.");
+        return { product_id: product.id, name: product.name, price: Number(product.price), quantity: qty };
+      }
+      // Demo catalog items are not stored in the database. Accept only bounded client values.
+      if (!String(item.product_id || "").startsWith("demo-")) throw new Error("Не удалось проверить один из товаров.");
+      return { product_id: String(item.product_id), name: String(item.name || "Товар").slice(0,120), price: Math.max(0, Number(item.price)||0), quantity: qty };
+    });
+    const total = normalized.reduce((sum: number, item: any) => sum + item.price * item.quantity, 0);
+    if (!Number.isFinite(total) || total <= 0) return json({ error: "Некорректная сумма заказа." }, 400);
+
+    const { data: order, error } = await supabase.from("orders").insert({
+      customer_name: name, phone, address, comment, items: normalized, total
+    }).select("id,created_at").single();
+    if (error) throw error;
+
+    const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
+    const admins = (Deno.env.get("TELEGRAM_ADMIN_IDS") || "").split(",").map(x => x.trim()).filter(Boolean);
+    if (token && admins.length) {
+      const lines = normalized.map((i: any) => "• " + i.name + " × " + i.quantity + " — " + (i.price * i.quantity).toLocaleString("ru-RU") + " сомони").join("\n");
+      const message = "🛍 НОВЫЙ ЗАКАЗ HUSHBUY\n\n" + lines + "\n\nИтого: " + total.toLocaleString("ru-RU") + " сомони\n\nИмя: " + name + "\nТелефон: " + phone + "\nАдрес: " + (address || "не указан") + "\nКомментарий: " + (comment || "нет") + "\n\nЗаказ: " + order.id;
+      await Promise.all(admins.map(chat_id => fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id, text: message })
+      })));
+    }
+    return json({ ok: true, order_id: order.id });
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : "Не удалось создать заказ." }, 400);
+  }
+});
