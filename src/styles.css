@@ -32,3 +32,27 @@
 @media(max-width:760px){.logo-placeholder{width:138px;height:40px}.hero-visual{height:auto;aspect-ratio:4/5;margin:0 0 0 8px;border-radius:18px}.hero-visual img{border-radius:18px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 11px}.product-card{border-radius:13px;padding-bottom:12px}.product-info,.product-description,.add-link{margin-left:10px;margin-right:10px}.product-info{min-height:65px}.product-description{min-height:44px}.add-link{padding:10px 9px;font-size:8px;gap:6px;border-radius:8px}.floating-cart{right:14px;bottom:14px;padding:12px 15px}.checkout-modal{border-radius:16px}.drawer{border-radius:18px 0 0 18px}}
 
 .film-section{padding:105px 5.5% 112px;background:#f0f0ed}.film-heading{text-align:center;margin:0 auto 38px}.film-heading h2{font:500 clamp(38px,5vw,66px)/1.05 Manrope,sans-serif;letter-spacing:-3px;margin:18px 0 10px}.film-heading h2 em{font-family:Georgia,serif;font-weight:400}.film-heading p{font-size:12px;color:#777;margin:0}.film-frame{height:clamp(340px,53vw,650px);position:relative;overflow:hidden;border-radius:22px;background:#242424;box-shadow:0 22px 60px #1112}.film-video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08);opacity:.88}.film-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 75%),linear-gradient(0deg,rgba(0,0,0,.28),transparent 55%)}.film-overlay{position:absolute;left:7%;top:50%;transform:translateY(-50%);color:white;display:flex;align-items:flex-start;flex-direction:column;gap:20px}.film-overlay span,.film-corner{font-size:9px;letter-spacing:2px;color:#ddd}.film-overlay strong{font:400 clamp(42px,7vw,88px)/.98 Georgia,serif;letter-spacing:-2px}.film-overlay a{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff88;padding-bottom:9px;font-size:11px}.film-corner{position:absolute;right:25px;bottom:24px}@media(max-width:760px){.film-section{padding:70px 18px}.film-frame{height:470px;border-radius:16px}.film-overlay{left:25px;right:20px}.film-overlay strong{font-size:54px}.film-corner{right:15px;bottom:15px;font-size:7px}.film-heading h2{font-size:42px}}
+
+/* Editorial video formats */
+.film-section{padding:82px 5.5% 78px;background:#ecece8}
+.film-heading{margin-bottom:30px}
+.film-heading h2{font:500 clamp(48px,6vw,82px)/.98 Manrope,sans-serif;letter-spacing:-5px;margin:15px 0 12px}
+.film-heading h2 em{font-family:Georgia,serif;font-weight:400}
+.film-heading p{font-size:12px;color:#777}
+.film-layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(220px,.8fr);gap:14px;align-items:stretch}
+.film-frame{position:relative;overflow:hidden;border-radius:18px;background:#222;box-shadow:0 18px 48px #1111}
+.film-wide{height:clamp(360px,43vw,570px)}
+.film-video{width:100%;height:100%;display:block;object-fit:cover;filter:grayscale(1) contrast(1.08);opacity:.9}
+.film-shade{position:absolute;inset:0;background:linear-gradient(90deg,#0009,transparent 78%),linear-gradient(0deg,#0005,transparent 58%);pointer-events:none}
+.film-overlay{position:absolute;left:6%;top:50%;transform:translateY(-50%);color:#fff;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.film-overlay span,.film-corner,.film-format{font-size:8px;letter-spacing:1.8px;color:#eee}
+.film-overlay strong{font:400 clamp(45px,6vw,82px)/.98 Georgia,serif;letter-spacing:-2px}
+.film-overlay a{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff88;padding-bottom:9px;font-size:10px}
+.film-corner{position:absolute;right:20px;bottom:18px}
+.film-side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.film-portrait,.film-square{height:100%;min-height:260px;aspect-ratio:3/5}
+.film-square{aspect-ratio:1/1;align-self:center;height:auto;min-height:0}
+.film-side .film-video{object-position:center}
+.film-format{position:absolute;left:12px;right:8px;bottom:13px;z-index:2;font-size:7px;line-height:1.5}
+.film-footnote{display:flex;justify-content:space-between;margin-top:16px;color:#888;font-size:8px;letter-spacing:1.5px}
+@media(max-width:760px){.film-section{padding:62px 18px 55px}.film-heading h2{font-size:54px;letter-spacing:-3px}.film-layout{grid-template-columns:1fr;gap:10px}.film-wide{height:390px}.film-side{grid-template-columns:.85fr 1fr;align-items:center}.film-portrait{height:245px;min-height:0}.film-square{height:190px;min-height:0}.film-overlay{left:22px}.film-overlay strong{font-size:52px}.film-footnote{font-size:7px;gap:10px;flex-wrap:wrap}}
