@@ -23,8 +23,10 @@ async function photoUrl(fileId: string) {
   const image=await fetch(url);
   if(!image.ok) throw new Error("Не удалось загрузить фото.");
   const bytes=new Uint8Array(await image.arrayBuffer());
-  const path="products/"+crypto.randomUUID()+".jpg";
-  const {error}=await db.storage.from("product-images").upload(path,bytes,{contentType:"image/jpeg",upsert:false});
+  const ext=(meta.result.file_path.split(".").pop()||"jpg").toLowerCase();
+  const mime=ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg";
+  const path="products/"+crypto.randomUUID()+"."+ext;
+  const {error}=await db.storage.from("product-images").upload(path,bytes,{contentType:mime,upsert:false});
   if(error) throw error;
   return db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
 }
@@ -55,6 +57,7 @@ async function showOrders(chat: number) {
 }
 Deno.serve(async(req)=>{
   if(req.method!=="POST") return new Response("ok");
+  if(!token || !webhookSecret || req.headers.get("x-telegram-bot-api-secret-token")!==webhookSecret) return new Response("Unauthorized",{status:401});
   try {
     const update=await req.json();
     const msg=update.message;
@@ -114,7 +117,7 @@ Deno.serve(async(req)=>{
     const user=String(msg.from.id),chat=msg.chat.id;
     if(!admins.includes(user)){await send(chat,"Доступ закрыт.");return new Response("ok");}
     const text=String(msg.text||"").trim();
-    if(text==="/start"){await saveSession(Number(user),chat,"idle",{});await send(chat,"HUSHBUY · Панель управления\n\nДобавляйте товары, меняйте цены и наличие, просматривайте заказы.",keyboard);return new Response("ok");}
+    if(text==="/start"){await saveSession(Number(user),chat,"idle",{});await send(chat,"Хушбӯй · Панель управления\n\nДобавляйте товары, меняйте цены и наличие, просматривайте заказы.",keyboard);return new Response("ok");}
     if(text==="Добавить товар"){await saveSession(Number(user),chat,"photo",{});await send(chat,"Шаг 1 из 5. Отправьте фотографию товара.");return new Response("ok");}
     if(text==="Товары"){await showProducts(chat);return new Response("ok");}
     if(text==="Новые заказы"){await showOrders(chat);return new Response("ok");}
