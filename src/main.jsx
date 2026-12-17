@@ -1,0 +1,99 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { createClient } from "@supabase/supabase-js";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
+import "./styles.css";
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
+
+const categories = ["Все товары", "Парфюмерия", "Макияж", "Уход за лицом", "Уход за волосами", "Ногти", "Аксессуары"];
+const demoProducts = [
+  {id:"demo-1",name:"Парфюмированный мист",category:"Парфюмерия",price:185,description:"Лёгкий аромат на каждый день.",image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:true},
+  {id:"demo-2",name:"Увлажняющий крем",category:"Уход за лицом",price:145,description:"Комфортное увлажнение и мягкая текстура.",image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:true},
+  {id:"demo-3",name:"Палетка оттенков",category:"Макияж",price:220,description:"Универсальная палетка для выразительного образа.",image:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false},
+  {id:"demo-4",name:"Масло для волос",category:"Уход за волосами",price:110,description:"Финишный уход и гладкость волос.",image:"https://images.unsplash.com/photo-1600612253971-422e7f7faeb6?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false},
+  {id:"demo-5",name:"Лак для ногтей",category:"Ногти",price:55,description:"Глянцевое покрытие и аккуратный цвет.",image:"https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false},
+  {id:"demo-6",name:"Парфюм",category:"Парфюмерия",price:390,description:"Элегантная композиция для особых моментов.",image:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:true},
+  {id:"demo-7",name:"Набор кистей",category:"Макияж",price:160,description:"Базовый набор для повседневного макияжа.",image:"https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false},
+  {id:"demo-8",name:"Шампунь для ухода",category:"Уход за волосами",price:125,description:"Мягкое очищение для ежедневного ритуала.",image:"https://images.unsplash.com/photo-1535585209827-a15fchet4?auto=format&fit=crop&w=900&q=85",is_available:true,is_featured:false}
+];
+
+function App(){
+  const [products,setProducts]=useState(demoProducts);
+  const [activeCategory,setActiveCategory]=useState("Все товары");
+  const [query,setQuery]=useState("");
+  const [cart,setCart]=useState([]);
+  const [cartOpen,setCartOpen]=useState(false);
+  const [checkoutOpen,setCheckoutOpen]=useState(false);
+  const [mobileMenu,setMobileMenu]=useState(false);
+  const [loading,setLoading]=useState(false);
+  const [notice,setNotice]=useState("");
+  const [form,setForm]=useState({name:"",phone:"",address:"",comment:""});
+  const [sort,setSort]=useState("featured");
+
+  useEffect(()=>{ if(!supabase)return; supabase.from("products").select("*").eq("is_available",true).order("created_at",{ascending:false}).then(({data,error})=>{if(!error&&data?.length)setProducts(data);}); },[]);
+  const visible=useMemo(()=>{
+    let list=products.filter(p=>(activeCategory==="Все товары"||p.category===activeCategory)&&((p.name+" "+p.description+" "+p.category).toLowerCase().includes(query.toLowerCase())));
+    if(sort==="price-up")list=[...list].sort((a,b)=>a.price-b.price);
+    if(sort==="price-down")list=[...list].sort((a,b)=>b.price-a.price);
+    if(sort==="featured")list=[...list].sort((a,b)=>(Number(b.is_featured)-Number(a.is_featured)));
+    return list;
+  },[products,activeCategory,query,sort]);
+  const count=cart.reduce((s,i)=>s+i.quantity,0);
+  const total=cart.reduce((s,i)=>s+i.price*i.quantity,0);
+  const add=(p)=>setCart(old=>{const found=old.find(i=>i.id===p.id);return found?old.map(i=>i.id===p.id?{...i,quantity:i.quantity+1}:i):[...old,{...p,quantity:1}];});
+  const change=(id,delta)=>setCart(old=>old.map(i=>i.id===id?{...i,quantity:i.quantity+delta}:i).filter(i=>i.quantity>0));
+  const money=(n)=>new Intl.NumberFormat("ru-RU").format(n)+" сомони";
+  async function submitOrder(e){
+    e.preventDefault();
+    if(!cart.length)return;
+    setLoading(true);setNotice("");
+    const payload={customer_name:form.name,phone:form.phone,address:form.address,comment:form.comment,items:cart.map(({id,name,price,quantity})=>({product_id:id,name,price,quantity})),total};
+    try{
+      if(supabase){const {data,error}=await supabase.functions.invoke("create-order",{body:payload});if(error)throw error;if(data?.error)throw new Error(data.error);}
+      else {const endpoint=import.meta.env.VITE_ORDER_ENDPOINT;if(!endpoint)throw new Error("Заказы пока не подключены. Администратор должен настроить Supabase.");const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!response.ok)throw new Error("Не удалось отправить заказ.");}
+      setCart([]);setCheckoutOpen(false);setCartOpen(false);setForm({name:"",phone:"",address:"",comment:""});setNotice("Заказ отправлен. Мы скоро свяжемся с вами.");
+    }catch(err){setNotice(err.message||"Не получилось отправить заказ. Попробуйте ещё раз.");}
+    finally{setLoading(false);}
+  }
+  return <div className="app">
+    <div className="announcement">HUSHBUY · BEAUTY, THOUGHTFULLY <span>Худжанд · Доставка по городу</span></div>
+    <header className="header">
+      <button className="icon-btn mobile-only" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Меню">{mobileMenu?<X/>:<Menu/>}</button>
+      <a className="logo" href="#" aria-label="Hushbuy home">HUSH<span>BUY</span><i>®</i></a>
+      <nav className={mobileMenu?"nav nav-open":"nav"}>{["Каталог","О нас","Доставка","Контакты"].map((x,i)=><a key={x} href={i===0?"#catalog":i===1?"#about":i===2?"#delivery":"#footer"} onClick={()=>setMobileMenu(false)}>{x}</a>)}</nav>
+      <div className="header-actions"><button className="search-trigger" onClick={()=>document.getElementById("catalog-search")?.focus()}><Search size={17}/><span>Поиск</span></button><button className="bag-btn" onClick={()=>setCartOpen(true)}><ShoppingBag size={19}/><span>Корзина</span><b>{count}</b></button></div>
+    </header>
+
+    <main>
+      <section className="hero">
+        <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> THE BEAUTY EDIT · № 01</div><h1>Красота<br/><em>в деталях.</em></h1><p>Выбирайте то, что отражает вас. Парфюмерия, уход и косметика — собранные с вниманием к деталям.</p><a className="primary-btn" href="#catalog">Смотреть каталог <ArrowUpRight size={17}/></a><div className="hero-note"><span>01 / 03</span><span className="hero-rule"/><span>CURATED BEAUTY</span></div></div>
+        <div className="hero-visual"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1500&q=90" alt="Эстетичная композиция косметики"/><div className="hero-stamp">H<br/>B</div><div className="hero-caption">A LITTLE<br/>MORE YOU.</div></div>
+        <div className="hero-index">EST. FOR YOUR EVERYDAY RITUAL</div>
+      </section>
+
+      <section className="ticker"><div>SCENT <i>✳</i> SKINCARE <i>✳</i> MAKEUP <i>✳</i> HAIRCARE <i>✳</i> DETAILS <i>✳</i> SCENT <i>✳</i> SKINCARE <i>✳</i> MAKEUP <i>✳</i></div></section>
+
+      <section className="catalog section" id="catalog">
+        <div className="section-head"><div><div className="eyebrow">THE COLLECTION / 2026</div><h2>Найди своё <em>любимое.</em></h2></div><p>Маленькие детали. Большое настроение.</p></div>
+        <div className="catalog-tools"><div className="category-list">{categories.map(c=><button key={c} className={activeCategory===c?"category active":"category"} onClick={()=>setActiveCategory(c)}>{c}</button>)}</div><div className="tool-right"><label className="search-box"><Search size={16}/><input id="catalog-search" placeholder="Найти товар..." value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button onClick={()=>setQuery("")}><X size={14}/></button>}</label><label className="sort-box"><SlidersHorizontal size={15}/><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Сначала избранное</option><option value="price-up">Сначала дешевле</option><option value="price-down">Сначала дороже</option></select></label></div></div>
+        <div className="product-meta"><span>{String(visible.length).padStart(2,"0")} ПОЗИЦИЙ</span><span>ЦЕНЫ В TJS</span></div>
+        <div className="product-grid">{visible.map((p,i)=><article className="product-card" key={p.id}><button className="product-image" onClick={()=>add(p)} aria-label={"Добавить "+p.name}><img src={p.image||p.image_url||"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85"} alt={p.name}/><span className="image-index">{String(i+1).padStart(2,"0")}</span><span className="quick-add"><Plus size={18}/></span>{p.is_featured&&<span className="tag">ВЫБОР HUSHBUY</span>}</button><div className="product-info"><div><span className="product-category">{p.category}</span><h3>{p.name}</h3></div><strong>{money(p.price)}</strong></div><p className="product-description">{p.description}</p><button className="add-link" onClick={()=>add(p)}>Добавить в корзину <ArrowUpRight size={15}/></button></article>)}</div>
+        {!visible.length&&<div className="empty-state">Ничего не найдено. Попробуйте изменить запрос.</div>}
+      </section>
+
+      <section className="manifesto" id="about"><div className="manifesto-number">H / 01</div><div className="manifesto-copy"><div className="eyebrow">A NOTE FROM HUSHBUY</div><h2>Не больше.<br/><em>Только своё.</em></h2><p>Мы верим, что красота — это не список правил. Это настроение, привычка и детали, которые делают день немного лучше.</p><a href="#catalog" className="text-link">Выбрать своё <ArrowRight size={16}/></a></div><div className="manifesto-photo"><img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1000&q=85" alt="Средства ухода на светлом фоне"/></div></section>
+
+      <section className="service-strip" id="delivery"><div><span>01 / DELIVERY</span><h3>Доставка по Худжанду</h3><p>Уточним удобное время при подтверждении заказа.</p></div><div><span>02 / PERSONAL</span><h3>Помощь с выбором</h3><p>Подскажем по ассортименту и наличию.</p></div><div><span>03 / SIMPLE</span><h3>Простой заказ</h3><p>Добавьте товары в корзину — остальное мы уточним.</p></div></section>
+    </main>
+
+    <footer id="footer"><div className="footer-top"><a className="logo footer-logo" href="#">HUSH<span>BUY</span><i>®</i></a><p>BEAUTY, THOUGHTFULLY.<br/>ХУДЖАНД, ТАДЖИКИСТАН.</p><a href="#catalog" className="footer-up">НАВЕРХ <ArrowUpRight size={16}/></a></div><div className="footer-bottom"><span>© HUSHBUY 2026</span><span>СОЗДАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</span><span>INSTAGRAM · TELEGRAM</span></div></footer>
+
+    {notice&&<div className="toast" role="status"><Check size={17}/>{notice}<button onClick={()=>setNotice("")}><X size={15}/></button></div>}
+    {cartOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCartOpen(false)}><aside className="drawer"><div className="drawer-head"><div><span className="eyebrow">YOUR SELECTION</span><h2>Корзина <small>({count})</small></h2></div><button className="icon-btn" onClick={()=>setCartOpen(false)}><X/></button></div>{!cart.length?<div className="cart-empty"><ShoppingBag size={30}/><h3>Пока здесь пусто</h3><p>Добавьте товары, которые вам понравились.</p><button className="primary-btn" onClick={()=>setCartOpen(false)}>Вернуться в каталог <ArrowRight size={16}/></button></div>:<><div className="cart-items">{cart.map(item=><div className="cart-item" key={item.id}><img src={item.image||item.image_url} alt=""/><div className="cart-item-main"><span>{item.category}</span><b>{item.name}</b><strong>{money(item.price)}</strong><div className="quantity"><button onClick={()=>change(item.id,-1)}><Minus size={13}/></button><span>{item.quantity}</span><button onClick={()=>change(item.id,1)}><Plus size={13}/></button></div></div><button className="remove-item" onClick={()=>setCart(c=>c.filter(x=>x.id!==item.id))}><X size={15}/></button></div>)}</div><div className="cart-bottom"><div className="total-row"><span>Итого</span><strong>{money(total)}</strong></div><button className="primary-btn full" onClick={()=>{setCartOpen(false);setCheckoutOpen(true)}}>Оформить заказ <ArrowUpRight size={17}/></button><p>Детали доставки подтвердим после получения заказа.</p></div></>}</aside></div>}
+    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="checkout-modal"><div className="drawer-head"><div><span className="eyebrow">ALMOST THERE</span><h2>Оформление заказа</h2></div><button className="icon-btn" onClick={()=>setCheckoutOpen(false)}><X/></button></div><form onSubmit={submitOrder}><label>Ваше имя<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Как к вам обращаться?"/></label><label>Номер телефона<input required type="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+992 ..."/></label><label>Адрес доставки<input value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder="Район, улица, дом"/></label><label>Комментарий<textarea value={form.comment} onChange={e=>setForm({...form,comment:e.target.value})} placeholder="Пожелания к заказу (необязательно)"/></label><div className="checkout-total"><span>{count} товара</span><b>{money(total)}</b></div><button className="primary-btn full" disabled={loading}>{loading?"Отправляем...":"Подтвердить заказ"} <ArrowUpRight size={17}/></button><p className="form-note">Нажимая кнопку, вы отправляете заявку на заказ. Мы свяжемся с вами для подтверждения.</p></form></div></div>}
+  </div>
+}
+createRoot(document.getElementById("root")).render(<App/>);
