@@ -24,16 +24,24 @@ function App(){
   const [sort,setSort]=useState("featured");
   const [selectedProduct,setSelectedProduct]=useState(null);
   const [galleryIndex,setGalleryIndex]=useState(0);
-  const [promoInput,setPromoInput]=useState("");
   const [promoCode,setPromoCode]=useState("");
   const [promoMessage,setPromoMessage]=useState("");
   const promoDeadline=new Date("2027-01-02T00:00:00+05:00");
   const promoApplied=promoCode==="NEWYEAR15"&&new Date()<promoDeadline;
   function applyPromo(){
-    const code=promoInput.trim().toUpperCase();
     if(new Date()>=promoDeadline){setPromoCode("");setPromoMessage("Срок действия акции завершён.");return;}
-    if(code!=="NEWYEAR15"){setPromoCode("");setPromoMessage("Такого промокода нет. Проверьте написание.");return;}
-    setPromoCode(code);setPromoInput(code);setPromoMessage("Промокод применён. Скидка 15% учтена.");
+    setPromoCode("NEWYEAR15");setPromoMessage("Подарок открыт. Скидка 15% активирована.");
+  }
+  function tiltGift(e){
+    const r=e.currentTarget.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    e.currentTarget.style.setProperty("--gift-rx",(-y*17)+"deg");
+    e.currentTarget.style.setProperty("--gift-ry",(x*20)+"deg");
+  }
+  function resetGift(e){
+    e.currentTarget.style.setProperty("--gift-rx","0deg");
+    e.currentTarget.style.setProperty("--gift-ry","0deg");
   }
 
   useEffect(()=>{ if(!supabase)return; supabase.from("products").select("*").eq("is_available",true).order("created_at",{ascending:false}).then(({data,error})=>{if(!error)setProducts(data||[]);}); },[]);
@@ -60,7 +68,7 @@ function App(){
     try{
       if(supabase){const {data,error}=await supabase.functions.invoke("create-order",{body:payload});if(error)throw error;if(data?.error)throw new Error(data.error);}
       else {const endpoint=import.meta.env.VITE_ORDER_ENDPOINT;if(!endpoint)throw new Error("Заказы пока не подключены. Администратор должен настроить Supabase.");const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!response.ok)throw new Error("Не удалось отправить заказ.");}
-      setCart([]);setPromoCode("");setPromoInput("");setPromoMessage("");setCheckoutOpen(false);setCartOpen(false);setForm({name:"",phone:"",address:"",comment:""});setNotice("Заказ отправлен. Мы скоро свяжемся с вами.");
+      setCart([]);setPromoCode("");setPromoMessage("");setCheckoutOpen(false);setCartOpen(false);setForm({name:"",phone:"",address:"",comment:""});setNotice("Заказ отправлен. Мы скоро свяжемся с вами.");
     }catch(err){setNotice(err.message||"Не получилось отправить заказ. Попробуйте ещё раз.");}
     finally{setLoading(false);}
   }
@@ -80,17 +88,47 @@ function App(){
         <div className="hero-index">ВЫБРАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</div>
       </section>
 
-      <section className="newyear-promo" aria-label="Новогодний купон со скидкой 15 процентов">
-        <a className="newyear-coupon" href="#catalog">
-          <span className="coupon-topline"><span>ХУШБУЙ</span><span>HOLIDAY EDITION · 2026</span></span>
-          <svg className="coupon-ornament" viewBox="0 0 520 54" fill="none" aria-hidden="true"><path d="M1 27H214M306 27H519" stroke="currentColor" strokeOpacity=".32"/><path d="M260 4L266 20L282 27L266 34L260 50L254 34L238 27L254 20L260 4Z" stroke="currentColor" strokeWidth="1.2"/><circle cx="260" cy="27" r="4" fill="currentColor"/></svg>
-          <span className="coupon-heading">НОВОГОДНИЙ КУПОН</span>
-          <span className="coupon-discount">−15<span>%</span></span>
-          <span className="coupon-code-label">ВАШ ПРОМОКОД</span>
-          <span className="coupon-code">NEWYEAR15</span>
-          <span className="coupon-bottomline"><span>ДО 01.01.2027</span><span>ВВЕДИТЕ КОД В КОРЗИНЕ <ArrowUpRight size={15}/></span></span>
-          <span className="coupon-side-mark">15</span>
-        </a>
+      <section className="newyear-promo" aria-label="Новогодний подарок со скидкой 15 процентов">
+        <div className="gift-promo-copy">
+          <span className="gift-overline">HUSHBUY · HOLIDAY 2026</span>
+          <h2>Маленький <em>подарок.</em><br/>Большое настроение.</h2>
+          <p>Коснись подарка — и забери свою новогоднюю скидку.</p>
+          <span className="gift-expiry">ДЕЙСТВУЕТ ДО 01.01.2027</span>
+        </div>
+        <button className={promoApplied?"gift-stage gift-stage-open":"gift-stage"} type="button" onClick={()=>{applyPromo();document.getElementById("catalog")?.scrollIntoView({behavior:"smooth",block:"start"});}} onPointerMove={tiltGift} onPointerLeave={resetGift} aria-label="Открыть новогодний подарок и активировать скидку 15 процентов">
+          <span className="gift-halo"></span>
+          <span className="gift-object" aria-hidden="true">
+            <svg viewBox="0 0 300 290" role="img">
+              <defs>
+                <linearGradient id="giftBoxFront" x1="60" y1="120" x2="230" y2="260" gradientUnits="userSpaceOnUse"><stop stopColor="#748879"/><stop offset="1" stopColor="#344B3D"/></linearGradient>
+                <linearGradient id="giftBoxSide" x1="205" y1="125" x2="260" y2="245" gradientUnits="userSpaceOnUse"><stop stopColor="#526B59"/><stop offset="1" stopColor="#26392F"/></linearGradient>
+                <linearGradient id="giftLid" x1="50" y1="85" x2="230" y2="150" gradientUnits="userSpaceOnUse"><stop stopColor="#D8C6A0"/><stop offset="1" stopColor="#A78E66"/></linearGradient>
+                <linearGradient id="giftRibbon" x1="120" y1="80" x2="180" y2="250" gradientUnits="userSpaceOnUse"><stop stopColor="#F5E8CA"/><stop offset="1" stopColor="#C7AC7C"/></linearGradient>
+                <filter id="giftShadow" x="0" y="0" width="300" height="290" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="9"/></filter>
+              </defs>
+              <ellipse cx="151" cy="260" rx="94" ry="17" fill="#1D2B23" opacity=".18" filter="url(#giftShadow)"/>
+              <path d="M73 119L153 151L153 255L73 220V119Z" fill="url(#giftBoxFront)" stroke="#263A30" strokeOpacity=".3"/>
+              <path d="M153 151L237 117V219L153 255V151Z" fill="url(#giftBoxSide)" stroke="#263A30" strokeOpacity=".35"/>
+              <path d="M73 119L153 87L237 117L153 151L73 119Z" fill="#879889"/>
+              <path d="M137 107L169 95L169 248L137 235V107Z" fill="url(#giftRibbon)"/>
+              <path d="M73 119L153 151L153 169L73 137V119Z" fill="#D9C7A3"/>
+              <path d="M153 151L237 117V135L153 169V151Z" fill="#B89F73"/>
+              <path d="M145 88C105 78 99 44 123 40C144 37 154 66 153 88C155 61 179 32 198 45C219 59 187 89 153 101" fill="none" stroke="#C9B181" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M145 88C105 78 99 44 123 40C144 37 154 66 153 88C155 61 179 32 198 45C219 59 187 89 153 101" fill="none" stroke="#F1E4C8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M63 111L153 75L248 110L153 148L63 111Z" fill="url(#giftLid)" stroke="#907B59" strokeWidth="1.5"/>
+              <path d="M137 82L169 69V135L153 142L137 135V82Z" fill="url(#giftRibbon)"/>
+              <path d="M63 111L153 148V161L63 124V111Z" fill="#A98F66"/>
+              <path d="M153 148L248 110V124L153 161V148Z" fill="#8F7957"/>
+              <path d="M153 76L169 69V135L153 142V76Z" fill="#E7D5B0"/>
+              <path d="M78 116L126 135V146L78 127V116Z" fill="#FFFFFF" opacity=".12"/>
+              <circle cx="153" cy="76" r="5" fill="#FFF4DC"/>
+            </svg>
+          </span>
+          <span className="gift-discount">−15<small>%</small></span>
+          <span className="gift-touch">{promoApplied?"СКИДКА АКТИВИРОВАНА":"КОСНИСЬ, ЧТОБЫ ОТКРЫТЬ"}</span>
+          <span className="gift-ring gift-ring-one"></span><span className="gift-ring gift-ring-two"></span>
+        </button>
+        <span className="gift-status" aria-live="polite">{promoApplied?"Подарок открыт · скидка учтётся в корзине":promoMessage||"Один подарок — минус 15% к заказу"}</span>
       </section>
 
       <section className="film-section" aria-label="Видеоколлекция">
@@ -130,10 +168,9 @@ function App(){
     {notice&&<div className="toast" role="status"><Check size={17}/>{notice}<button onClick={()=>setNotice("")}><X size={15}/></button></div>}
     {selectedProduct&&<div className="overlay product-detail-overlay" onMouseDown={e=>e.target===e.currentTarget&&setSelectedProduct(null)}><section className="product-detail-modal" role="dialog" aria-modal="true" aria-label={selectedProduct.name}><button className="icon-btn product-detail-close" onClick={()=>setSelectedProduct(null)} aria-label="Закрыть"><X/></button><div className="product-detail-gallery"><div className="product-detail-main"><img src={productImages(selectedProduct)[galleryIndex]||productImages(selectedProduct)[0]} alt={selectedProduct.name}/>{productImages(selectedProduct).length>1&&<><button className="gallery-arrow gallery-prev" onClick={()=>setGalleryIndex(i=>(i-1+productImages(selectedProduct).length)%productImages(selectedProduct).length)} aria-label="Предыдущее фото"><ArrowDown style={{transform:"rotate(90deg)"}}/></button><button className="gallery-arrow gallery-next" onClick={()=>setGalleryIndex(i=>(i+1)%productImages(selectedProduct).length)} aria-label="Следующее фото"><ArrowDown style={{transform:"rotate(-90deg)"}}/></button></>}</div>{productImages(selectedProduct).length>1&&<div className="product-thumbnails">{productImages(selectedProduct).map((url,i)=><button key={url+i} className={galleryIndex===i?"selected":""} onClick={()=>setGalleryIndex(i)} aria-label={"Фото "+(i+1)}><img src={url} alt=""/></button>)}</div>}</div><div className="product-detail-info"><span className="product-category">{selectedProduct.category}</span><h2>{selectedProduct.name}</h2>{selectedProduct.is_original===true?<span className="authenticity-badge authenticity-original"><Check size={12} strokeWidth={3}/> Оригинал</span>:selectedProduct.is_original===false?<span className="authenticity-badge authenticity-copy">Копия LUX</span>:null}<p>{selectedProduct.description}</p><strong>{money(selectedProduct.price)}</strong><button className="primary-btn full" onClick={()=>{add(selectedProduct);setSelectedProduct(null);}}>Добавить в корзину <ShoppingBag size={16}/></button><span className="gallery-count">{galleryIndex+1} / {productImages(selectedProduct).length}</span></div></section></div>}
     {cartOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCartOpen(false)}><aside className="drawer"><div className="drawer-head"><div><span className="eyebrow">ВАШ ВЫБОР</span><h2>Корзина <small>({count})</small></h2></div><button className="icon-btn" onClick={()=>setCartOpen(false)}><X/></button></div>{!cart.length?<div className="cart-empty"><ShoppingBag size={30}/><h3>Пока здесь пусто</h3><p>Добавьте товары, которые вам понравились.</p><button className="primary-btn" onClick={()=>setCartOpen(false)}>Вернуться в каталог <ArrowRight size={16}/></button></div>:<><div className="cart-items">{cart.map(item=><div className="cart-item" key={item.id}><img src={item.image||item.image_url} alt=""/><div className="cart-item-main"><span>{item.category}</span><b>{item.name}</b><strong>{money(item.price)}</strong><div className="quantity"><button onClick={()=>change(item.id,-1)}><Minus size={13}/></button><span>{item.quantity}</span><button onClick={()=>change(item.id,1)}><Plus size={13}/></button></div></div><button className="remove-item" onClick={()=>setCart(c=>c.filter(x=>x.id!==item.id))}><X size={15}/></button></div>)}</div><div className="cart-bottom">
-        <div className="promo-entry">
-          <div className="promo-entry-title"><span>НОВОГОДНИЙ КУПОН</span><b>−15%</b></div>
-          <div className="promo-entry-row"><input aria-label="Промокод" value={promoInput} onChange={e=>{setPromoInput(e.target.value);setPromoCode("");setPromoMessage("");}} onKeyDown={e=>e.key==="Enter"&&(e.preventDefault(),applyPromo())} placeholder="Введите NEWYEAR15"/><button type="button" onClick={applyPromo}>Применить</button></div>
-          {promoMessage&&<p className={promoApplied?"promo-success":"promo-error"}>{promoMessage}</p>}
+        <div className={promoApplied?"promo-entry promo-entry-active":"promo-entry"}>
+          <div className="promo-entry-title"><span>НОВОГОДНИЙ ПОДАРОК</span><b>−15%</b></div>
+          <div className="promo-entry-bottom">{promoApplied?<span className="promo-success"><Check size={15}/> Скидка активирована</span>:<span>Подарок ещё закрыт</span>}{!promoApplied&&<button type="button" onClick={applyPromo}>Открыть подарок</button>}</div>
         </div>
         <div className="total-row"><span>Сумма</span><strong>{money(total)}</strong></div>
         {promoApplied&&<div className="total-row discount-row"><span>Скидка 15%</span><strong>−{money(discount)}</strong></div>}
