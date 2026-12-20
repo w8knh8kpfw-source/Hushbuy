@@ -220,3 +220,26 @@
  .film-gallery-side{grid-template-rows:250px!important;height:250px!important}
  .film-gallery-side .film-card{height:250px!important}
 }
+
+
+/* Interactive floating New Year promotion */
+.newyear-promo{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;min-height:330px;padding:52px 20px 58px;background:radial-gradient(ellipse at 50% 45%,#e9e6df 0%,#f7f7f5 64%);overflow:hidden}
+.newyear-promo:before,.newyear-promo:after{content:"";position:absolute;border:1px solid rgba(120,112,96,.13);border-radius:50%;width:430px;height:430px;pointer-events:none}
+.newyear-promo:after{width:560px;height:560px}
+.promo-orb{--tilt-x:0deg;--tilt-y:0deg;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:min(390px,82vw);min-height:260px;padding:27px 30px;border:1px solid rgba(255,255,255,.85);border-radius:28px;color:#f8f7f3;background:radial-gradient(circle at 28% 18%,#55534e 0%,#24231f 36%,#11110f 100%);box-shadow:0 28px 65px rgba(25,22,16,.24),inset 0 1px 0 #ffffff55,inset 0 -20px 40px #0005;transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(0);transition:transform .22s ease,box-shadow .22s ease;cursor:pointer;touch-action:pan-y;overflow:hidden}
+.promo-orb:before{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.17);border-radius:21px;pointer-events:none}
+.promo-orb:after{content:"";position:absolute;top:-55%;left:-35%;width:65%;height:210%;transform:rotate(28deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);animation:promo-glint 5.5s ease-in-out infinite;pointer-events:none}
+.promo-orb:hover{box-shadow:0 36px 75px rgba(25,22,16,.3),inset 0 1px 0 #ffffff66}
+.promo-orb:active{transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(.965);box-shadow:0 12px 28px rgba(25,22,16,.24),inset 0 5px 18px #0008}
+.promo-kicker,.promo-date,.promo-cta{position:relative;z-index:1;font-size:9px;letter-spacing:3px;font-weight:500}
+.promo-kicker{color:#d7cdbb}
+.promo-number{position:relative;z-index:1;font:400 clamp(92px,13vw,142px)/.92 Georgia,serif;letter-spacing:-9px;color:#fff}
+.promo-number small{font:400 .36em Georgia,serif;vertical-align:top;letter-spacing:-2px;margin-left:5px}
+.promo-date{margin-top:7px;padding:7px 13px;border:1px solid #ffffff48;border-radius:999px;color:#e9e4d9;letter-spacing:2px}
+.promo-cta{display:flex;align-items:center;gap:9px;margin-top:13px;color:#c9c3b7;font-size:7px;letter-spacing:1.8px}
+.promo-spark{position:absolute;color:#e8dfce;opacity:.7;pointer-events:none}
+.promo-spark-one{top:34px;right:43px;font-size:23px}
+.promo-spark-two{bottom:37px;left:40px;font-size:27px}
+@keyframes promo-glint{0%,30%{left:-70%;opacity:0}45%{opacity:1}75%,100%{left:130%;opacity:0}}
+@media(max-width:760px){.newyear-promo{min-height:295px;padding:38px 16px 44px}.promo-orb{min-height:238px;width:min(350px,88vw);border-radius:24px}.promo-number{font-size:112px}.promo-kicker{font-size:8px}.promo-spark-one{right:30px;top:28px}.promo-spark-two{left:28px;bottom:30px}}
+@media(prefers-reduced-motion:reduce){.promo-orb:after{animation:none}}
