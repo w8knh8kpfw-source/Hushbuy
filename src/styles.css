@@ -206,3 +206,17 @@
  .film-gallery-more{grid-template-columns:1fr;gap:18px;margin:22px 5px 0}
  .film-gallery-more .film-card{aspect-ratio:16/10;min-height:220px!important}
 }
+
+
+/* Final video layout corrections */
+.film-gallery{grid-template-columns:minmax(0,1.8fr) minmax(260px,.82fr)!important;align-items:stretch!important;gap:24px!important}
+.film-gallery-side{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr)!important;min-height:0!important;height:100%!important;gap:0!important}
+.film-gallery-side .film-card{height:100%!important;min-height:0!important}
+.film-card-tall{grid-column:auto!important;min-height:0!important}
+.film-card-main .film-video{filter:grayscale(1) contrast(1.12)!important;opacity:.94!important}
+.film-gallery-premium .film-video{filter:saturate(1.08) contrast(1.04)!important}
+@media(max-width:760px){
+ .film-gallery{grid-template-columns:1fr!important;gap:18px!important}
+ .film-gallery-side{grid-template-rows:250px!important;height:250px!important}
+ .film-gallery-side .film-card{height:250px!important}
+}
