@@ -222,24 +222,35 @@
 }
 
 
-/* Interactive floating New Year promotion */
-.newyear-promo{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;min-height:330px;padding:52px 20px 58px;background:radial-gradient(ellipse at 50% 45%,#e9e6df 0%,#f7f7f5 64%);overflow:hidden}
-.newyear-promo:before,.newyear-promo:after{content:"";position:absolute;border:1px solid rgba(120,112,96,.13);border-radius:50%;width:430px;height:430px;pointer-events:none}
-.newyear-promo:after{width:560px;height:560px}
-.promo-orb{--tilt-x:0deg;--tilt-y:0deg;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:min(390px,82vw);min-height:260px;padding:27px 30px;border:1px solid rgba(255,255,255,.85);border-radius:28px;color:#f8f7f3;background:radial-gradient(circle at 28% 18%,#55534e 0%,#24231f 36%,#11110f 100%);box-shadow:0 28px 65px rgba(25,22,16,.24),inset 0 1px 0 #ffffff55,inset 0 -20px 40px #0005;transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(0);transition:transform .22s ease,box-shadow .22s ease;cursor:pointer;touch-action:pan-y;overflow:hidden}
-.promo-orb:before{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.17);border-radius:21px;pointer-events:none}
-.promo-orb:after{content:"";position:absolute;top:-55%;left:-35%;width:65%;height:210%;transform:rotate(28deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);animation:promo-glint 5.5s ease-in-out infinite;pointer-events:none}
-.promo-orb:hover{box-shadow:0 36px 75px rgba(25,22,16,.3),inset 0 1px 0 #ffffff66}
-.promo-orb:active{transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(.965);box-shadow:0 12px 28px rgba(25,22,16,.24),inset 0 5px 18px #0008}
-.promo-kicker,.promo-date,.promo-cta{position:relative;z-index:1;font-size:9px;letter-spacing:3px;font-weight:500}
-.promo-kicker{color:#d7cdbb}
-.promo-number{position:relative;z-index:1;font:400 clamp(92px,13vw,142px)/.92 Georgia,serif;letter-spacing:-9px;color:#fff}
-.promo-number small{font:400 .36em Georgia,serif;vertical-align:top;letter-spacing:-2px;margin-left:5px}
-.promo-date{margin-top:7px;padding:7px 13px;border:1px solid #ffffff48;border-radius:999px;color:#e9e4d9;letter-spacing:2px}
-.promo-cta{display:flex;align-items:center;gap:9px;margin-top:13px;color:#c9c3b7;font-size:7px;letter-spacing:1.8px}
-.promo-spark{position:absolute;color:#e8dfce;opacity:.7;pointer-events:none}
-.promo-spark-one{top:34px;right:43px;font-size:23px}
-.promo-spark-two{bottom:37px;left:40px;font-size:27px}
-@keyframes promo-glint{0%,30%{left:-70%;opacity:0}45%{opacity:1}75%,100%{left:130%;opacity:0}}
-@media(max-width:760px){.newyear-promo{min-height:295px;padding:38px 16px 44px}.promo-orb{min-height:238px;width:min(350px,88vw);border-radius:24px}.promo-number{font-size:112px}.promo-kicker{font-size:8px}.promo-spark-one{right:30px;top:28px}.promo-spark-two{left:28px;bottom:30px}}
-@media(prefers-reduced-motion:reduce){.promo-orb:after{animation:none}}
+/* HUSHBUY — printed holiday coupon */
+.newyear-promo{padding:58px 20px 66px;background:#f3f1ec;display:flex;justify-content:center;position:relative;overflow:hidden}
+.newyear-coupon{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;width:min(680px,94vw);min-height:390px;padding:30px 52px 25px;color:#25251f;text-align:center;text-decoration:none;background:#faf9f5;border:1px solid #d8d3c8;box-shadow:0 18px 48px rgba(40,35,25,.09);transition:transform .25s ease,box-shadow .25s ease;overflow:hidden}
+.newyear-coupon:before,.newyear-coupon:after{content:"";position:absolute;top:50%;width:28px;height:28px;border-radius:50%;background:#f3f1ec;transform:translateY(-50%);border:1px solid #d8d3c8;z-index:2}
+.newyear-coupon:before{left:-15px}.newyear-coupon:after{right:-15px}
+.newyear-coupon:hover{transform:translateY(-5px);box-shadow:0 25px 58px rgba(40,35,25,.14)}
+.newyear-coupon:active{transform:translateY(-1px) scale(.99)}
+.coupon-topline,.coupon-bottomline{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;width:100%;font-size:8px;letter-spacing:2.2px;color:#77756d}
+.coupon-topline span:first-child{font-family:Georgia,serif;font-size:14px;letter-spacing:3px;color:#34352f}
+.coupon-ornament{width:100%;height:42px;margin:8px 0 0;color:#8c7960}
+.coupon-heading{font-size:11px;letter-spacing:4px;font-weight:600;color:#716d63}
+.coupon-discount{margin:0 0 2px;font:400 clamp(104px,17vw,158px)/.88 Georgia,serif;letter-spacing:-10px;color:#283b32}
+.coupon-discount span{font-size:.36em;vertical-align:top;letter-spacing:-1px;margin-left:7px}
+.coupon-code-label{font-size:8px;letter-spacing:3px;color:#8a867c;margin-top:14px}
+.coupon-code{margin-top:7px;padding:10px 23px;border:1px dashed #8e897d;color:#33352f;font-size:15px;font-weight:600;letter-spacing:4px}
+.coupon-bottomline{margin-top:auto;padding-top:25px;border-top:1px dashed #c8c2b6}
+.coupon-bottomline span:last-child{display:flex;align-items:center;gap:7px;color:#34473b;font-weight:600}
+.coupon-side-mark{position:absolute;right:21px;top:50%;transform:translateY(-50%) rotate(90deg);font:italic 12px Georgia,serif;letter-spacing:2px;color:#a69d8e}
+.promo-entry{padding:15px;margin:0 0 17px;background:#f3f1ec;border:1px solid #e1ddd4;border-radius:12px}
+.promo-entry-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:9px;letter-spacing:1.5px;color:#55564e}
+.promo-entry-title b{font:italic 21px Georgia,serif;color:#34473b;letter-spacing:0}
+.promo-entry-row{display:flex;gap:7px}
+.promo-entry-row input{min-width:0;flex:1;padding:12px 11px;border:1px solid #d8d4ca;border-radius:7px;background:#fff;font:inherit;font-size:11px;letter-spacing:1px;text-transform:uppercase;outline:none}
+.promo-entry-row input:focus{border-color:#677b6c}
+.promo-entry-row button{padding:0 13px;border:0;border-radius:7px;background:#303e34;color:#fff;font-size:10px;white-space:nowrap}
+.promo-entry>p{margin:9px 0 0;font-size:10px;line-height:1.4}
+.promo-success{color:#355d43}.promo-error{color:#a13e37}
+.discount-row strong{color:#47634d}
+.final-total-row{padding-top:12px;margin-top:8px;border-top:1px solid #e5e2dc;font-weight:700}
+.checkout-discount{color:#47634d}.checkout-payable{border-top:1px solid #e5e2dc;padding-top:12px;font-weight:700}
+@media(max-width:760px){.newyear-promo{padding:38px 16px 45px}.newyear-coupon{min-height:340px;padding:25px 28px 22px;width:min(540px,94vw)}.coupon-discount{font-size:124px}.coupon-topline,.coupon-bottomline{font-size:7px;letter-spacing:1.3px}.coupon-code{font-size:13px;letter-spacing:3px}.coupon-side-mark{right:12px;font-size:10px}.promo-entry-row button{padding:0 10px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.newyear-coupon{transition:none}}
