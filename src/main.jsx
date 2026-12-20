@@ -71,9 +71,12 @@ function App(){
         <div className="film-heading"><div className="eyebrow">ХУШБУЙ · ВИЗУАЛЬНАЯ ИСТОРИЯ</div><h2>Ощути <em>момент.</em></h2><p>Ароматы, текстуры и детали, которые создают настроение.</p></div>
         <div className="film-gallery">
           <article className="film-card film-card-main">
-            <video className="film-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1500&q=85"><source src="https://videos.pexels.com/video-files/7305467/7305467-hd_1920_1080_25fps.mp4" type="video/mp4"/></video>
-            <div className="film-shade"/><div className="film-overlay"><span>01 / УХОД</span><strong>Красота<br/>в каждом ритуале.</strong><a href="#catalog">Открыть коллекцию <ArrowUpRight size={16}/></a></div><span className="film-corner">ХУШБУЙ · КРАСОТА В ДЕТАЛЯХ</span>
+            <video className="film-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1600&q=85"><source src="https://videos.pexels.com/video-files/3141208/3141208-hd_1920_1080_25fps.mp4" type="video/mp4"/></video>
+            <div className="film-shade"/><div className="film-overlay"><span>01 / АТМОСФЕРА</span><strong>Ощути<br/>момент.</strong><a href="#catalog">Открыть коллекцию <ArrowUpRight size={16}/></a></div><span className="film-corner">ХУШБУЙ · КРАСОТА В ДЕТАЛЯХ</span>
           </article>
+          <div className="film-gallery-side film-gallery-premium">
+            <article className="film-card film-card-tall"><video className="film-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1200&q=85"><source src="https://videos.pexels.com/video-files/4154241/4154241-hd_1920_1080_25fps.mp4" type="video/mp4"/></video><div className="film-shade"/><span className="film-card-caption">02 / ИСКУССТВО АРОМАТА</span></article>
+          </div>
         </div>
         <div className="film-footnote"><span>ВИЗУАЛЬНАЯ ИСТОРИЯ ХУШБУЙ</span><span>АРОМАТ · УХОД · КРАСОТА</span></div>
       </section>
