@@ -222,35 +222,52 @@
 }
 
 
-/* HUSHBUY — printed holiday coupon */
-.newyear-promo{padding:58px 20px 66px;background:#f3f1ec;display:flex;justify-content:center;position:relative;overflow:hidden}
-.newyear-coupon{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;width:min(680px,94vw);min-height:390px;padding:30px 52px 25px;color:#25251f;text-align:center;text-decoration:none;background:#faf9f5;border:1px solid #d8d3c8;box-shadow:0 18px 48px rgba(40,35,25,.09);transition:transform .25s ease,box-shadow .25s ease;overflow:hidden}
-.newyear-coupon:before,.newyear-coupon:after{content:"";position:absolute;top:50%;width:28px;height:28px;border-radius:50%;background:#f3f1ec;transform:translateY(-50%);border:1px solid #d8d3c8;z-index:2}
-.newyear-coupon:before{left:-15px}.newyear-coupon:after{right:-15px}
-.newyear-coupon:hover{transform:translateY(-5px);box-shadow:0 25px 58px rgba(40,35,25,.14)}
-.newyear-coupon:active{transform:translateY(-1px) scale(.99)}
-.coupon-topline,.coupon-bottomline{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;width:100%;font-size:8px;letter-spacing:2.2px;color:#77756d}
-.coupon-topline span:first-child{font-family:Georgia,serif;font-size:14px;letter-spacing:3px;color:#34352f}
-.coupon-ornament{width:100%;height:42px;margin:8px 0 0;color:#8c7960}
-.coupon-heading{font-size:11px;letter-spacing:4px;font-weight:600;color:#716d63}
-.coupon-discount{margin:0 0 2px;font:400 clamp(104px,17vw,158px)/.88 Georgia,serif;letter-spacing:-10px;color:#283b32}
-.coupon-discount span{font-size:.36em;vertical-align:top;letter-spacing:-1px;margin-left:7px}
-.coupon-code-label{font-size:8px;letter-spacing:3px;color:#8a867c;margin-top:14px}
-.coupon-code{margin-top:7px;padding:10px 23px;border:1px dashed #8e897d;color:#33352f;font-size:15px;font-weight:600;letter-spacing:4px}
-.coupon-bottomline{margin-top:auto;padding-top:25px;border-top:1px dashed #c8c2b6}
-.coupon-bottomline span:last-child{display:flex;align-items:center;gap:7px;color:#34473b;font-weight:600}
-.coupon-side-mark{position:absolute;right:21px;top:50%;transform:translateY(-50%) rotate(90deg);font:italic 12px Georgia,serif;letter-spacing:2px;color:#a69d8e}
-.promo-entry{padding:15px;margin:0 0 17px;background:#f3f1ec;border:1px solid #e1ddd4;border-radius:12px}
-.promo-entry-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:9px;letter-spacing:1.5px;color:#55564e}
+/* HUSHBUY — interactive 3D holiday gift */
+.newyear-promo{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:30px;min-height:520px;padding:62px max(7vw,30px);overflow:hidden;background:radial-gradient(ellipse at 72% 48%,#e4e7df 0%,#f0f0eb 37%,#f7f6f2 78%)}
+.newyear-promo:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#8b9a8d 0.7px,transparent .7px);background-size:24px 24px;opacity:.12;mask-image:linear-gradient(90deg,transparent,black)}
+.gift-promo-copy{position:relative;z-index:2;max-width:490px}
+.gift-overline{font-size:9px;letter-spacing:3px;color:#7b8076}
+.gift-promo-copy h2{margin:23px 0 17px;font:500 clamp(38px,5vw,65px)/1.04 Manrope,sans-serif;letter-spacing:-2.8px;color:#292e29}
+.gift-promo-copy h2 em{font-family:Georgia,serif;font-weight:400;color:#536b59}
+.gift-promo-copy p{max-width:340px;margin:0;color:#777d74;font-size:13px;line-height:1.8}
+.gift-expiry{display:inline-block;margin-top:28px;padding-top:13px;border-top:1px solid #cfd4ca;color:#6f796f;font-size:8px;letter-spacing:2px}
+.gift-stage{--gift-rx:0deg;--gift-ry:0deg;position:relative;justify-self:center;display:grid;place-items:center;width:min(100%,390px);aspect-ratio:1/1;border:0;background:transparent;cursor:pointer;perspective:900px;isolation:isolate;-webkit-tap-highlight-color:transparent}
+.gift-stage:focus-visible{outline:1px solid #788a79;outline-offset:8px;border-radius:50%}
+.gift-halo{position:absolute;width:78%;height:78%;border-radius:50%;background:radial-gradient(circle,#ffffffdd 0%,#e0e6dc99 42%,transparent 72%);filter:blur(7px);transition:transform .5s ease}
+.gift-object{position:relative;z-index:2;display:block;width:82%;transform:rotateX(var(--gift-rx)) rotateY(var(--gift-ry)) translateZ(35px);transform-style:preserve-3d;transition:transform .18s ease-out;filter:drop-shadow(0 25px 18px #24372c25);animation:gift-float 4s ease-in-out infinite}
+.gift-object svg{display:block;width:100%;height:auto;overflow:visible}
+.gift-stage:hover .gift-object{filter:drop-shadow(0 32px 22px #24372c32)}
+.gift-stage:active .gift-object{transform:rotateX(var(--gift-rx)) rotateY(var(--gift-ry)) translateZ(5px) scale(.96)}
+.gift-stage-open .gift-object{animation:gift-open 1s ease both}
+.gift-discount{position:absolute;z-index:3;right:2%;top:14%;display:grid;place-items:center;width:102px;height:102px;border:1px solid #b6a47f;border-radius:50%;background:#f6f1e6;color:#46594b;font:italic 30px Georgia,serif;box-shadow:0 10px 30px #1e2b2018;transform:rotate(9deg)}
+.gift-discount small{font-size:13px;margin-left:2px}
+.gift-touch{position:absolute;z-index:3;bottom:5%;left:50%;transform:translateX(-50%);width:max-content;max-width:100%;font-size:8px;letter-spacing:2px;color:#5b6b5d}
+.gift-ring{position:absolute;border:1px solid #a8b4a6;border-radius:50%;opacity:.35;pointer-events:none}
+.gift-ring-one{width:91%;height:91%;transform:rotateX(68deg) rotateZ(-20deg)}
+.gift-ring-two{width:82%;height:82%;transform:rotateX(68deg) rotateZ(35deg);opacity:.22}
+.gift-status{position:absolute;right:8%;bottom:27px;font-size:9px;letter-spacing:.4px;color:#748074}
+.promo-entry{padding:16px;margin:0 0 17px;background:#f1f2ed;border:1px solid #e0e4dc;border-radius:12px}
+.promo-entry-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:9px;letter-spacing:1.5px;color:#555f55}
 .promo-entry-title b{font:italic 21px Georgia,serif;color:#34473b;letter-spacing:0}
-.promo-entry-row{display:flex;gap:7px}
-.promo-entry-row input{min-width:0;flex:1;padding:12px 11px;border:1px solid #d8d4ca;border-radius:7px;background:#fff;font:inherit;font-size:11px;letter-spacing:1px;text-transform:uppercase;outline:none}
-.promo-entry-row input:focus{border-color:#677b6c}
-.promo-entry-row button{padding:0 13px;border:0;border-radius:7px;background:#303e34;color:#fff;font-size:10px;white-space:nowrap}
-.promo-entry>p{margin:9px 0 0;font-size:10px;line-height:1.4}
-.promo-success{color:#355d43}.promo-error{color:#a13e37}
+.promo-entry-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#777}
+.promo-entry-bottom button{padding:10px 13px;border:0;border-radius:7px;background:#34473b;color:white;font-size:10px;white-space:nowrap}
+.promo-entry-active{background:#edf2eb;border-color:#cbd8ca}
+.promo-entry-bottom .promo-success{display:flex;align-items:center;gap:7px;color:#355d43;font-weight:600}
 .discount-row strong{color:#47634d}
 .final-total-row{padding-top:12px;margin-top:8px;border-top:1px solid #e5e2dc;font-weight:700}
 .checkout-discount{color:#47634d}.checkout-payable{border-top:1px solid #e5e2dc;padding-top:12px;font-weight:700}
-@media(max-width:760px){.newyear-promo{padding:38px 16px 45px}.newyear-coupon{min-height:340px;padding:25px 28px 22px;width:min(540px,94vw)}.coupon-discount{font-size:124px}.coupon-topline,.coupon-bottomline{font-size:7px;letter-spacing:1.3px}.coupon-code{font-size:13px;letter-spacing:3px}.coupon-side-mark{right:12px;font-size:10px}.promo-entry-row button{padding:0 10px;font-size:9px}}
-@media(prefers-reduced-motion:reduce){.newyear-coupon{transition:none}}
+@keyframes gift-float{0%,100%{transform:translateY(0) rotateX(var(--gift-rx)) rotateY(var(--gift-ry))}50%{transform:translateY(-13px) rotateX(var(--gift-rx)) rotateY(var(--gift-ry))}}
+@keyframes gift-open{0%{transform:scale(1) translateY(0)}40%{transform:scale(1.1) translateY(-16px) rotateZ(-4deg)}100%{transform:scale(1.04) translateY(-5px)}}
+@media(max-width:760px){
+ .newyear-promo{grid-template-columns:1fr;gap:0;min-height:0;padding:52px 22px 46px;text-align:center}
+ .gift-promo-copy{margin:0 auto}
+ .gift-promo-copy h2{font-size:42px;letter-spacing:-2px;margin:17px 0 12px}
+ .gift-promo-copy p{margin:0 auto;font-size:12px}
+ .gift-expiry{margin-top:19px}
+ .gift-stage{width:min(86vw,340px);margin:0 auto}
+ .gift-discount{width:82px;height:82px;font-size:25px;right:0;top:12%}
+ .gift-touch{bottom:3%;font-size:7px}
+ .gift-status{position:static;display:block;margin-top:-5px;text-align:center;font-size:8px}
+ .promo-entry-bottom{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.gift-object,.gift-stage-open .gift-object{animation:none}.gift-object{transition:none}}
