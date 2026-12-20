@@ -42,8 +42,11 @@ Deno.serve(async (req) => {
       if (!String(item.product_id || "").startsWith("demo-")) throw new Error("Не удалось проверить один из товаров.");
       return { product_id: String(item.product_id), name: String(item.name || "Товар").slice(0,120), price: Math.max(0, Number(item.price)||0), quantity: qty };
     });
-    const total = normalized.reduce((sum: number, item: any) => sum + item.price * item.quantity, 0);
+    const subtotal = normalized.reduce((sum: number, item: any) => sum + item.price * item.quantity, 0);
+    const discount = promoActive ? Math.round(subtotal * 0.15) : 0;
+    const total = subtotal - discount;
     if (!Number.isFinite(total) || total <= 0) return json({ error: "Некорректная сумма заказа." }, 400);
+    const orderComment = [comment, promoActive ? `Промокод NEWYEAR15: скидка 15% (−${discount} сомони)` : ""].filter(Boolean).join("\\n").slice(0, 1200);
 
     const { data: order, error } = await supabase.from("orders").insert({
       customer_name: name, phone, address, comment: orderComment, items: normalized, total
@@ -54,7 +57,7 @@ Deno.serve(async (req) => {
     const admins = (Deno.env.get("TELEGRAM_ADMIN_IDS") || "").split(",").map(x => x.trim()).filter(Boolean);
     if (token && admins.length) {
       const lines = normalized.map((i: any) => "• " + i.name + " × " + i.quantity + " — " + (i.price * i.quantity).toLocaleString("ru-RU") + " сомони").join("\n");
-      const message = "🛍 НОВЫЙ ЗАКАЗ Хушбӯй\n\n" + lines + "\n\nИтого: " + total.toLocaleString("ru-RU") + " сомони\n\nИмя: " + name + "\nТелефон: " + phone + "\nАдрес: " + (address || "не указан") + "\nКомментарий: " + (comment || "нет") + "\n\nЗаказ: " + order.id;
+      const message = "НОВЫЙ ЗАКАЗ Хушбӯй\\n\\n" + lines + "\\n\\nСумма: " + subtotal.toLocaleString("ru-RU") + " сомони" + (promoActive ? "\\nПромокод NEWYEAR15: −" + discount.toLocaleString("ru-RU") + " сомони" : "") + "\\nК оплате: " + total.toLocaleString("ru-RU") + " сомони\\n\\nИмя: " + name + "\\nТелефон: " + phone + "\\nАдрес: " + (address || "не указан") + "\\nКомментарий: " + (comment || "нет") + "\\n\\nЗаказ: " + order.id;
       await Promise.all(admins.map(chat_id => fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id, text: message })
       })));
