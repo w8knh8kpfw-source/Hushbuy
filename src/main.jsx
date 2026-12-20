@@ -24,6 +24,19 @@ function App(){
   const [sort,setSort]=useState("featured");
   const [selectedProduct,setSelectedProduct]=useState(null);
   const [galleryIndex,setGalleryIndex]=useState(0);
+  const [promoInput,setPromoInput]=useState("");
+  const [promoCode,setPromoCode]=useState("");
+  const [promoMessage,setPromoMessage]=useState("");
+  const promoDeadline=new Date("2027-01-02T00:00:00+05:00");
+  const promoApplied=promoCode==="NEWYEAR15"&&new Date()<promoDeadline;
+  const discount=promoApplied?Math.round(total*0.15):0;
+  const finalTotal=total-discount;
+  function applyPromo(){
+    const code=promoInput.trim().toUpperCase();
+    if(new Date()>=promoDeadline){setPromoCode("");setPromoMessage("Срок действия акции завершён.");return;}
+    if(code!=="NEWYEAR15"){setPromoCode("");setPromoMessage("Такого промокода нет. Проверьте написание.");return;}
+    setPromoCode(code);setPromoInput(code);setPromoMessage("Промокод применён. Скидка 15% учтена.");
+  }
 
   useEffect(()=>{ if(!supabase)return; supabase.from("products").select("*").eq("is_available",true).order("created_at",{ascending:false}).then(({data,error})=>{if(!error)setProducts(data||[]);}); },[]);
   const visible=useMemo(()=>{
@@ -43,11 +56,11 @@ function App(){
     e.preventDefault();
     if(!cart.length)return;
     setLoading(true);setNotice("");
-    const payload={customer_name:form.name,phone:form.phone,address:form.address,comment:form.comment,items:cart.map(({id,name,price,quantity})=>({product_id:id,name,price,quantity})),total};
+    const payload={customer_name:form.name,phone:form.phone,address:form.address,comment:form.comment,items:cart.map(({id,name,price,quantity})=>({product_id:id,name,price,quantity})),promo_code:promoApplied?promoCode:"",total:finalTotal};
     try{
       if(supabase){const {data,error}=await supabase.functions.invoke("create-order",{body:payload});if(error)throw error;if(data?.error)throw new Error(data.error);}
       else {const endpoint=import.meta.env.VITE_ORDER_ENDPOINT;if(!endpoint)throw new Error("Заказы пока не подключены. Администратор должен настроить Supabase.");const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!response.ok)throw new Error("Не удалось отправить заказ.");}
-      setCart([]);setCheckoutOpen(false);setCartOpen(false);setForm({name:"",phone:"",address:"",comment:""});setNotice("Заказ отправлен. Мы скоро свяжемся с вами.");
+      setCart([]);setPromoCode("");setPromoInput("");setPromoMessage("");setCheckoutOpen(false);setCartOpen(false);setForm({name:"",phone:"",address:"",comment:""});setNotice("Заказ отправлен. Мы скоро свяжемся с вами.");
     }catch(err){setNotice(err.message||"Не получилось отправить заказ. Попробуйте ещё раз.");}
     finally{setLoading(false);}
   }
@@ -67,18 +80,17 @@ function App(){
         <div className="hero-index">ВЫБРАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</div>
       </section>
 
-      <section className="newyear-promo" aria-label="Новогодняя акция">
-        <button className="promo-orb" type="button"
-          onClick={()=>document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}
-          onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5;const y=(e.clientY-r.top)/r.height-.5;e.currentTarget.style.setProperty("--tilt-x",(-y*13)+"deg");e.currentTarget.style.setProperty("--tilt-y",(x*16)+"deg");}}
-          onPointerLeave={e=>{e.currentTarget.style.setProperty("--tilt-x","0deg");e.currentTarget.style.setProperty("--tilt-y","0deg");}}
-          aria-label="Новогодняя акция, скидка 14 процентов до 1 января 2027 года. Перейти к каталогу">
-          <span className="promo-kicker">НОВОГОДНЯЯ АКЦИЯ</span>
-          <span className="promo-number">−14<small>%</small></span>
-          <span className="promo-date">ДО 01.01.2027</span>
-          <span className="promo-cta">ПРИКОСНИСЬ И ВЫБЕРИ ПОДАРОК <ArrowUpRight size={15}/></span>
-          <span className="promo-spark promo-spark-one">✳</span><span className="promo-spark promo-spark-two">✧</span>
-        </button>
+      <section className="newyear-promo" aria-label="Новогодний купон со скидкой 15 процентов">
+        <a className="newyear-coupon" href="#catalog">
+          <span className="coupon-topline"><span>ХУШБУЙ</span><span>HOLIDAY EDITION · 2026</span></span>
+          <svg className="coupon-ornament" viewBox="0 0 520 54" fill="none" aria-hidden="true"><path d="M1 27H214M306 27H519" stroke="currentColor" strokeOpacity=".32"/><path d="M260 4L266 20L282 27L266 34L260 50L254 34L238 27L254 20L260 4Z" stroke="currentColor" strokeWidth="1.2"/><circle cx="260" cy="27" r="4" fill="currentColor"/></svg>
+          <span className="coupon-heading">НОВОГОДНИЙ КУПОН</span>
+          <span className="coupon-discount">−15<span>%</span></span>
+          <span className="coupon-code-label">ВАШ ПРОМОКОД</span>
+          <span className="coupon-code">NEWYEAR15</span>
+          <span className="coupon-bottomline"><span>ДО 01.01.2027</span><span>ВВЕДИТЕ КОД В КОРЗИНЕ <ArrowUpRight size={15}/></span></span>
+          <span className="coupon-side-mark">15</span>
+        </a>
       </section>
 
       <section className="film-section" aria-label="Видеоколлекция">
@@ -117,8 +129,17 @@ function App(){
     <button className="floating-cart" onClick={()=>setCartOpen(true)} aria-label={"Открыть корзину, товаров: "+count}><ShoppingBag size={18}/><span>Корзина</span><b>{count}</b></button>
     {notice&&<div className="toast" role="status"><Check size={17}/>{notice}<button onClick={()=>setNotice("")}><X size={15}/></button></div>}
     {selectedProduct&&<div className="overlay product-detail-overlay" onMouseDown={e=>e.target===e.currentTarget&&setSelectedProduct(null)}><section className="product-detail-modal" role="dialog" aria-modal="true" aria-label={selectedProduct.name}><button className="icon-btn product-detail-close" onClick={()=>setSelectedProduct(null)} aria-label="Закрыть"><X/></button><div className="product-detail-gallery"><div className="product-detail-main"><img src={productImages(selectedProduct)[galleryIndex]||productImages(selectedProduct)[0]} alt={selectedProduct.name}/>{productImages(selectedProduct).length>1&&<><button className="gallery-arrow gallery-prev" onClick={()=>setGalleryIndex(i=>(i-1+productImages(selectedProduct).length)%productImages(selectedProduct).length)} aria-label="Предыдущее фото"><ArrowDown style={{transform:"rotate(90deg)"}}/></button><button className="gallery-arrow gallery-next" onClick={()=>setGalleryIndex(i=>(i+1)%productImages(selectedProduct).length)} aria-label="Следующее фото"><ArrowDown style={{transform:"rotate(-90deg)"}}/></button></>}</div>{productImages(selectedProduct).length>1&&<div className="product-thumbnails">{productImages(selectedProduct).map((url,i)=><button key={url+i} className={galleryIndex===i?"selected":""} onClick={()=>setGalleryIndex(i)} aria-label={"Фото "+(i+1)}><img src={url} alt=""/></button>)}</div>}</div><div className="product-detail-info"><span className="product-category">{selectedProduct.category}</span><h2>{selectedProduct.name}</h2>{selectedProduct.is_original===true?<span className="authenticity-badge authenticity-original"><Check size={12} strokeWidth={3}/> Оригинал</span>:selectedProduct.is_original===false?<span className="authenticity-badge authenticity-copy">Копия LUX</span>:null}<p>{selectedProduct.description}</p><strong>{money(selectedProduct.price)}</strong><button className="primary-btn full" onClick={()=>{add(selectedProduct);setSelectedProduct(null);}}>Добавить в корзину <ShoppingBag size={16}/></button><span className="gallery-count">{galleryIndex+1} / {productImages(selectedProduct).length}</span></div></section></div>}
-    {cartOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCartOpen(false)}><aside className="drawer"><div className="drawer-head"><div><span className="eyebrow">ВАШ ВЫБОР</span><h2>Корзина <small>({count})</small></h2></div><button className="icon-btn" onClick={()=>setCartOpen(false)}><X/></button></div>{!cart.length?<div className="cart-empty"><ShoppingBag size={30}/><h3>Пока здесь пусто</h3><p>Добавьте товары, которые вам понравились.</p><button className="primary-btn" onClick={()=>setCartOpen(false)}>Вернуться в каталог <ArrowRight size={16}/></button></div>:<><div className="cart-items">{cart.map(item=><div className="cart-item" key={item.id}><img src={item.image||item.image_url} alt=""/><div className="cart-item-main"><span>{item.category}</span><b>{item.name}</b><strong>{money(item.price)}</strong><div className="quantity"><button onClick={()=>change(item.id,-1)}><Minus size={13}/></button><span>{item.quantity}</span><button onClick={()=>change(item.id,1)}><Plus size={13}/></button></div></div><button className="remove-item" onClick={()=>setCart(c=>c.filter(x=>x.id!==item.id))}><X size={15}/></button></div>)}</div><div className="cart-bottom"><div className="total-row"><span>Итого</span><strong>{money(total)}</strong></div><button className="primary-btn full" onClick={()=>{setCartOpen(false);setCheckoutOpen(true)}}>Оформить заказ <ArrowUpRight size={17}/></button><p>Детали доставки подтвердим после получения заказа.</p></div></>}</aside></div>}
-    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="checkout-modal"><div className="drawer-head"><div><span className="eyebrow">ПОСЛЕДНИЙ ШАГ</span><h2>Оформление заказа</h2></div><button className="icon-btn" onClick={()=>setCheckoutOpen(false)}><X/></button></div><form onSubmit={submitOrder}><label>Ваше имя<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Как к вам обращаться?"/></label><label>Номер телефона<input required type="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+992 ..."/></label><label>Адрес доставки<input value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder="Район, улица, дом"/></label><label>Комментарий<textarea value={form.comment} onChange={e=>setForm({...form,comment:e.target.value})} placeholder="Пожелания к заказу (необязательно)"/></label><div className="checkout-total"><span>{count} товара</span><b>{money(total)}</b></div><button className="primary-btn full" disabled={loading}>{loading?"Отправляем...":"Подтвердить заказ"} <ArrowUpRight size={17}/></button><p className="form-note">Нажимая кнопку, вы отправляете заявку на заказ. Мы свяжемся с вами для подтверждения.</p></form></div></div>}
+    {cartOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCartOpen(false)}><aside className="drawer"><div className="drawer-head"><div><span className="eyebrow">ВАШ ВЫБОР</span><h2>Корзина <small>({count})</small></h2></div><button className="icon-btn" onClick={()=>setCartOpen(false)}><X/></button></div>{!cart.length?<div className="cart-empty"><ShoppingBag size={30}/><h3>Пока здесь пусто</h3><p>Добавьте товары, которые вам понравились.</p><button className="primary-btn" onClick={()=>setCartOpen(false)}>Вернуться в каталог <ArrowRight size={16}/></button></div>:<><div className="cart-items">{cart.map(item=><div className="cart-item" key={item.id}><img src={item.image||item.image_url} alt=""/><div className="cart-item-main"><span>{item.category}</span><b>{item.name}</b><strong>{money(item.price)}</strong><div className="quantity"><button onClick={()=>change(item.id,-1)}><Minus size={13}/></button><span>{item.quantity}</span><button onClick={()=>change(item.id,1)}><Plus size={13}/></button></div></div><button className="remove-item" onClick={()=>setCart(c=>c.filter(x=>x.id!==item.id))}><X size={15}/></button></div>)}</div><div className="cart-bottom">
+        <div className="promo-entry">
+          <div className="promo-entry-title"><span>НОВОГОДНИЙ КУПОН</span><b>−15%</b></div>
+          <div className="promo-entry-row"><input aria-label="Промокод" value={promoInput} onChange={e=>setPromoInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&(e.preventDefault(),applyPromo())} placeholder="Введите NEWYEAR15"/><button type="button" onClick={applyPromo}>Применить</button></div>
+          {promoMessage&&<p className={promoApplied?"promo-success":"promo-error"}>{promoMessage}</p>}
+        </div>
+        <div className="total-row"><span>Сумма</span><strong>{money(total)}</strong></div>
+        {promoApplied&&<div className="total-row discount-row"><span>Скидка 15%</span><strong>−{money(discount)}</strong></div>}
+        <div className="total-row final-total-row"><span>К оплате</span><strong>{money(finalTotal)}</strong></div>
+        <button className="primary-btn full" onClick={()=>{setCartOpen(false);setCheckoutOpen(true)}}>Оформить заказ <ArrowUpRight size={17}/></button><p>Детали доставки подтвердим после получения заказа.</p></div></>}</aside></div>}
+    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="checkout-modal"><div className="drawer-head"><div><span className="eyebrow">ПОСЛЕДНИЙ ШАГ</span><h2>Оформление заказа</h2></div><button className="icon-btn" onClick={()=>setCheckoutOpen(false)}><X/></button></div><form onSubmit={submitOrder}><label>Ваше имя<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Как к вам обращаться?"/></label><label>Номер телефона<input required type="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+992 ..."/></label><label>Адрес доставки<input value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder="Район, улица, дом"/></label><label>Комментарий<textarea value={form.comment} onChange={e=>setForm({...form,comment:e.target.value})} placeholder="Пожелания к заказу (необязательно)"/></label><div className="checkout-total"><span>{count} товара</span><b>{money(total)}</b></div>{promoApplied&&<div className="checkout-total checkout-discount"><span>Промокод NEWYEAR15 · скидка 15%</span><b>−{money(discount)}</b></div>}<div className="checkout-total checkout-payable"><span>К оплате</span><b>{money(finalTotal)}</b></div><button className="primary-btn full" disabled={loading}>{loading?"Отправляем...":"Подтвердить заказ"} <ArrowUpRight size={17}/></button><p className="form-note">Нажимая кнопку, вы отправляете заявку на заказ. Мы свяжемся с вами для подтверждения.</p></form></div></div>}
   </div>
 }
 createRoot(document.getElementById("root")).render(<App/>);
