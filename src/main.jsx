@@ -67,6 +67,20 @@ function App(){
         <div className="hero-index">ВЫБРАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</div>
       </section>
 
+      <section className="newyear-promo" aria-label="Новогодняя акция">
+        <button className="promo-orb" type="button"
+          onClick={()=>document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}
+          onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5;const y=(e.clientY-r.top)/r.height-.5;e.currentTarget.style.setProperty("--tilt-x",(-y*13)+"deg");e.currentTarget.style.setProperty("--tilt-y",(x*16)+"deg");}}
+          onPointerLeave={e=>{e.currentTarget.style.setProperty("--tilt-x","0deg");e.currentTarget.style.setProperty("--tilt-y","0deg");}}
+          aria-label="Новогодняя акция, скидка 14 процентов до 1 января 2027 года. Перейти к каталогу">
+          <span className="promo-kicker">НОВОГОДНЯЯ АКЦИЯ</span>
+          <span className="promo-number">−14<small>%</small></span>
+          <span className="promo-date">ДО 01.01.2027</span>
+          <span className="promo-cta">ПРИКОСНИСЬ И ВЫБЕРИ ПОДАРОК <ArrowUpRight size={15}/></span>
+          <span className="promo-spark promo-spark-one">✳</span><span className="promo-spark promo-spark-two">✧</span>
+        </button>
+      </section>
+
       <section className="film-section" aria-label="Видеоколлекция">
         <div className="film-heading"><div className="eyebrow">ХУШБУЙ · ВИЗУАЛЬНАЯ ИСТОРИЯ</div><h2>Ощути <em>момент.</em></h2><p>Ароматы, текстуры и детали, которые создают настроение.</p></div>
         <div className="film-gallery">
