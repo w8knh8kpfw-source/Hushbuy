@@ -29,8 +29,6 @@ function App(){
   const [promoMessage,setPromoMessage]=useState("");
   const promoDeadline=new Date("2027-01-02T00:00:00+05:00");
   const promoApplied=promoCode==="NEWYEAR15"&&new Date()<promoDeadline;
-  const discount=promoApplied?Math.round(total*0.15):0;
-  const finalTotal=total-discount;
   function applyPromo(){
     const code=promoInput.trim().toUpperCase();
     if(new Date()>=promoDeadline){setPromoCode("");setPromoMessage("Срок действия акции завершён.");return;}
@@ -48,6 +46,8 @@ function App(){
   },[products,activeCategory,query,sort]);
   const count=cart.reduce((s,i)=>s+i.quantity,0);
   const total=cart.reduce((s,i)=>s+i.price*i.quantity,0);
+  const discount=promoApplied?Math.round(total*0.15):0;
+  const finalTotal=total-discount;
   const add=(p)=>setCart(old=>{const found=old.find(i=>i.id===p.id);return found?old.map(i=>i.id===p.id?{...i,quantity:i.quantity+1}:i):[...old,{...p,quantity:1}];});
   const change=(id,delta)=>setCart(old=>old.map(i=>i.id===id?{...i,quantity:i.quantity+delta}:i).filter(i=>i.quantity>0));
   const money=(n)=>new Intl.NumberFormat("ru-RU").format(n)+" сомони";
