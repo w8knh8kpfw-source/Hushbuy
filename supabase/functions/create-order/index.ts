@@ -18,6 +18,10 @@ Deno.serve(async (req) => {
     const phone = String(body.phone || "").trim().slice(0, 40);
     const address = String(body.address || "").trim().slice(0, 300);
     const comment = String(body.comment || "").trim().slice(0, 1000);
+    const promoCode = String(body.promo_code || "").trim().toUpperCase();
+    const promoDeadline = new Date("2027-01-02T00:00:00+05:00");
+    const promoActive = promoCode === "NEWYEAR15" && new Date() < promoDeadline;
+    if (promoCode && !promoActive) return json({ error: "Промокод недействителен или срок акции завершён." }, 400);
     const items = Array.isArray(body.items) ? body.items.slice(0, 40) : [];
     if (!name || !phone || !items.length) return json({ error: "Заполните имя, телефон и добавьте товары." }, 400);
 
@@ -42,7 +46,7 @@ Deno.serve(async (req) => {
     if (!Number.isFinite(total) || total <= 0) return json({ error: "Некорректная сумма заказа." }, 400);
 
     const { data: order, error } = await supabase.from("orders").insert({
-      customer_name: name, phone, address, comment, items: normalized, total
+      customer_name: name, phone, address, comment: orderComment, items: normalized, total
     }).select("id,created_at").single();
     if (error) throw error;
 
